@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1a1714" />
+    <meta name="theme-color" content="#0b0503" />
     <title>The Unwritten Realms · अनलिखे लोक</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,8 +11,221 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href="/art/naga-stepwell.svg" />
+    <!--
+      The loading screen. It lives here, not in React, so it shows the instant the
+      page opens, before any JavaScript has loaded. src/ui/splash.ts drives it:
+      on "/" it ends as the landing page with two choices; on /dm and /play it
+      fades away once the screen is ready.
+    -->
+    <style>
+      .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        background: #0b0503;
+        color: #e8d8b6;
+        font-family: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
+        transition: opacity 0.6s ease;
+        overflow: hidden;
+      }
+      /* Phones: the art fills the top of the screen and the words sit below it. */
+      .splash-art {
+        position: absolute;
+        inset: 0 0 auto 0;
+        width: 100%;
+        height: 62%;
+        object-fit: cover;
+        object-position: 50% 30%;
+        animation: splash-drift 14s ease-out both;
+      }
+      /* Darkens the bottom (phones) or left (laptops) so the words read over the art. */
+      .splash-shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgb(11 5 3 / 0.1) 0%, rgb(11 5 3 / 0) 38%, rgb(11 5 3 / 0.9) 58%, #0b0503 64%);
+      }
+      .splash-content {
+        position: relative;
+        align-self: end;
+        justify-self: center;
+        width: min(100%, 28rem);
+        padding: 0 1.5rem max(2.25rem, env(safe-area-inset-bottom));
+        text-align: center;
+      }
+      .splash-hi {
+        margin: 0;
+        font-size: 2.1rem;
+        color: #ecc77a;
+        text-shadow: 0 2px 12px rgb(0 0 0 / 0.8);
+        opacity: 0;
+        animation: splash-rise 0.9s 0.25s ease-out forwards;
+      }
+      .splash-title {
+        margin: 0.1rem 0 0;
+        font-size: 2.3rem;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+        color: #f1e3c4;
+        text-shadow: 0 2px 14px rgb(0 0 0 / 0.85);
+        opacity: 0;
+        animation: splash-rise 0.9s 0.45s ease-out forwards;
+      }
+      .splash-tag {
+        margin: 0.6rem 0 0;
+        font: 15px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+        color: #c9b48e;
+        opacity: 0;
+        animation: splash-rise 0.9s 0.65s ease-out forwards;
+      }
+      .splash-bar {
+        position: relative;
+        height: 6px;
+        margin: 1.6rem auto 0;
+        width: 70%;
+        border: 1px solid #5a3d1c;
+        border-radius: 3px;
+        background: rgb(0 0 0 / 0.6);
+        overflow: hidden;
+      }
+      .splash-bar > span {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0;
+        background: linear-gradient(90deg, #7a5226, #e6bd6e);
+        box-shadow: 0 0 10px rgb(230 189 110 / 0.7);
+        animation: splash-load 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+      }
+      .splash-status {
+        margin: 0.6rem 0 0;
+        min-height: 1.4em;
+        font: 13px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif;
+        color: #a8977a;
+      }
+      .splash-choices {
+        display: none;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1.6rem;
+      }
+      .splash-choices a {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 2px;
+        font-size: 18px;
+        text-decoration: none;
+      }
+      .splash-choices small {
+        display: block;
+        font: 13px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif;
+        color: #a8977a;
+        margin-top: -0.35rem;
+      }
+      /* Ready: the bar fills. Landing ("/"): the bar gives way to the choices. */
+      .splash[data-state='ready'] .splash-bar > span,
+      .splash[data-state='landing'] .splash-bar > span {
+        width: 100%;
+        animation: none;
+        transition: width 0.4s ease;
+      }
+      .splash[data-state='landing'] .splash-bar,
+      .splash[data-state='landing'] .splash-status {
+        display: none;
+      }
+      .splash[data-state='landing'] .splash-choices {
+        display: flex;
+        animation: splash-rise 0.6s ease-out both;
+      }
+      .splash[data-state='done'] {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+        .splash-shade {
+          background:
+            linear-gradient(90deg, #0b0503 0%, rgb(11 5 3 / 0.85) 26%, rgb(11 5 3 / 0) 52%),
+            linear-gradient(180deg, rgb(11 5 3 / 0) 70%, rgb(11 5 3 / 0.7) 100%);
+        }
+        .splash-art {
+          inset: 0 0 0 22%;
+          width: 78%;
+          height: 100%;
+          object-position: 50% 45%;
+        }
+        .splash-content {
+          align-self: center;
+          justify-self: start;
+          margin-left: 6vw;
+          padding-bottom: 0;
+          text-align: left;
+        }
+        .splash-bar {
+          margin-left: 0;
+        }
+        .splash-hi {
+          font-size: 2.6rem;
+        }
+        .splash-title {
+          font-size: 3.2rem;
+        }
+      }
+      @keyframes splash-load {
+        to {
+          width: 82%;
+        }
+      }
+      @keyframes splash-rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes splash-drift {
+        from {
+          transform: scale(1.08);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-art,
+        .splash-hi,
+        .splash-title,
+        .splash-tag,
+        .splash-choices {
+          animation: none !important;
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" class="splash" data-state="loading">
+      <img class="splash-art" src="/art/naga-stepwell.svg" alt="" />
+      <div class="splash-shade"></div>
+      <div class="splash-content">
+        <p class="splash-hi" lang="hi">अनलिखे लोक</p>
+        <h1 class="splash-title">The Unwritten Realms</h1>
+        <p class="splash-tag">A dark folklore tabletop game of stepwells, ghats and restless spirits.</p>
+        <div class="splash-bar" role="progressbar" aria-label="Loading"><span></span></div>
+        <p class="splash-status" id="splash-status" role="status">Lighting the lamps…</p>
+        <nav class="splash-choices" aria-label="Choose how to play">
+          <a class="btn btn-bronze" href="/play">Join a table</a>
+          <small>Players: or scan the QR code on the DM's screen.</small>
+          <a class="btn btn-iron" href="/dm">Run the game</a>
+          <small>For the DM, on the laptop.</small>
+        </nav>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
