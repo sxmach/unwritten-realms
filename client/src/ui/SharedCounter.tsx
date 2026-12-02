@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { socket, useConnected } from './socket.ts';
+import { socket, useConnected, useCounter } from './socket.ts';
 
 /**
  * Step 2 test counter: tap the button on any screen and every connected
@@ -7,16 +6,8 @@ import { socket, useConnected } from './socket.ts';
  * server, and shows whatever value the server sends back.
  */
 export function SharedCounter() {
-  const [value, setValue] = useState<number | null>(null);
+  const counter = useCounter();
   const connected = useConnected();
-
-  useEffect(() => {
-    const onUpdate = ({ value }: { value: number }) => setValue(value);
-    socket.on('counter:update', onUpdate);
-    return () => {
-      socket.off('counter:update', onUpdate);
-    };
-  }, []);
 
   return (
     <section
@@ -25,7 +16,7 @@ export function SharedCounter() {
     >
       <p className="text-xs uppercase tracking-[0.2em] text-parchment-dim">Shared test counter</p>
       <p className="font-sans text-5xl tabular-nums text-gold" aria-live="polite">
-        {value ?? '–'}
+        {counter?.value ?? '–'}
       </p>
       <button
         type="button"
