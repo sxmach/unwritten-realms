@@ -2,25 +2,44 @@
 //   /api/...     the server's own endpoints
 //   /socket.io   live two-way connections (see realtime.ts)
 //   /dm          the DM console (laptop)
-//   /play      the player app (phone)
+//   /play        the player app (phone)
 //
-// During development, Vite runs *inside* this server as middleware, so the DM
-// console, the player app and the API all share one address. That matters in
-// Step 6: a Cloudflare Tunnel exposes a single address, and phones need to
-// reach everything through it.
+// Development (`npm run dev`): Vite runs inside this server and live-reloads.
+// Play night (`npm run play`): the client is pre-built (fast on phones) and a
+// Cloudflare tunnel gives phones a public address.
 
+import { mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import type { HealthResponse } from '@ur/shared/types';
-import { attachRealtime } from './realtime.ts';
+import { BotRunner } from './bots.ts';
+import { openStore } from './db.ts';
+import { Hub } from './realtime.ts';
+import { startTunnel } from './tunnel.ts';
 
 // Configuration comes from the environment (.env), never hard-coded paths.
 const port = Number(process.env.PORT ?? 3000);
-
-// Folder paths are worked out relative to this file, so they work on any machine.
+const production = process.env.NODE_ENV === 'production';
+const useTunnel = process.env.TUNNEL === '1';
+const dataDir = process.env.DATA_DIR ?? fileURLToPath(new URL('../data', import.meta.url));
 const clientRoot = fileURLToPath(new URL('../../client', import.meta.url));
+
+/** This laptop's address on the local Wi-Fi, for phones on the same network. */
+function lanAddress(): string {
+  for (const list of Object.values(networkInterfaces())) {
+    for (const net of list ?? []) {
+      if (net.family === 'IPv4' && !net.internal && !net.address.startsWith('169.254')) return net.address;
+    }
+  }
+  return 'localhost';
+}
+
+let publicUrl = process.env.PUBLIC_URL ?? `http://${lanAddress()}:${port}`;
+
+mkdirSync(dataDir, { recursive: true });
+const store = openStore(`${dataDir}/game.sqlite`);
 
 const app = express();
 const httpServer = createServer(app);
@@ -30,27 +49,57 @@ app.get('/api/health', (_req, res) => {
   res.json(body);
 });
 
-// The counter lives in memory for now, so it resets when the server restarts.
-// Step 3 stores it in the database.
-attachRealtime(httpServer);
-
-// Vite turns the React/TypeScript client code into something the browser can
-// run, and reloads the page when files change. `hmr.server` lets its live-reload
-// connection share our port instead of opening a second one.
-const vite = await createViteServer({
-  root: clientRoot,
-  configFile: fileURLToPath(new URL('../../client/vite.config.ts', import.meta.url)),
-  // Load the config with Node's own TypeScript support. The default loader writes
-  // a temporary copy of the config into node_modules, which Node's --watch mode
-  // sees as a change and restarts the server forever.
-  configLoader: 'native',
-  server: { middlewareMode: true, hmr: { server: httpServer } },
-  appType: 'spa',
+const hub = new Hub(httpServer, {
+  store,
+  dmPasswordHash: process.env.DM_PASSWORD_HASH ?? '',
+  publicUrl: () => publicUrl,
 });
-app.use(vite.middlewares);
+new BotRunner(hub);
+
+if (production) {
+  // Serve the pre-built client; any page address falls back to index.html.
+  const dist = `${clientRoot}/dist`;
+  app.use(express.static(dist, { maxAge: '1h', index: false }));
+  app.get(/^\/(?!api|socket\.io).*/, (_req, res) => res.sendFile(`${dist}/index.html`));
+} else {
+  // Loaded only in development: Vite isn't needed (or installed) on play night.
+  const { createServer: createViteServer } = await import('vite');
+  const vite = await createViteServer({
+    root: clientRoot,
+    configFile: `${clientRoot}/vite.config.ts`,
+    // Load the config with Node's own TypeScript support. The default loader
+    // writes a temporary copy into node_modules, which --watch sees as a change.
+    configLoader: 'native',
+    server: { middlewareMode: true, hmr: { server: httpServer }, allowedHosts: true },
+    appType: 'spa',
+  });
+  app.use(vite.middlewares);
+}
 
 httpServer.listen(port, () => {
-  console.log(`\nThe Unwritten Realms server is running.`);
+  console.log(`\nThe Unwritten Realms server is running${production ? ' (play mode)' : ''}.`);
   console.log(`  DM console:  http://localhost:${port}/dm`);
-  console.log(`  Player app:  http://localhost:${port}/play\n`);
+  console.log(`  Player app:  http://localhost:${port}/play  (same Wi-Fi: ${publicUrl}/play)`);
+  if (!process.env.DM_PASSWORD_HASH) console.log('  ! No DM password set. Run: npm run dm-password -- yourpassword');
+  if (useTunnel) {
+    console.log('  Starting the Cloudflare tunnel for phones on any network...');
+    const child = startTunnel(port, (url) => {
+      publicUrl = url;
+      console.log(`\n  Public address: ${url}`);
+      console.log('  The QR code on the DM console now points there.\n');
+      hub.broadcast();
+    });
+    const stop = () => child.kill();
+    process.on('exit', stop);
+  }
+  console.log('');
 });
+
+// Save a final snapshot when the server is stopped with Ctrl+C.
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    void hub.close();
+    store.close();
+    process.exit(0);
+  });
+}

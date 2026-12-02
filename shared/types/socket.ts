@@ -1,32 +1,17 @@
-// Every real-time message between server and client is defined here, once.
-// Each has a name in `domain:action` form and a Zod schema. The server checks
-// every incoming message against its schema before acting on it, because a
-// client can send anything (a bug, an old tab, or someone tinkering).
+// The real-time message map. Clients send commands (see commands.ts), each with
+// an acknowledgement callback that carries the server's reply. The server pushes
+// each client its own filtered view of the game whenever anything changes.
 
-import { z } from 'zod';
+import type { CommandInput, CommandName, CommandReply } from './commands.ts';
+import type { View } from './state.ts';
 
-// ---- Test counter (Step 2) ----------------------------------------------
-// A throwaway shared number used to prove the live connection works.
-// Who can see it: everyone connected.
-
-/** Client → server: "please add one to the counter". Carries no data. */
-export const CounterIncrementSchema = z.object({}).strict();
-export type CounterIncrement = z.infer<typeof CounterIncrementSchema>;
-
-/** Server → clients: the counter's current value. */
-export const CounterStateSchema = z.object({
-  value: z.number().int().nonnegative(),
-});
-export type CounterState = z.infer<typeof CounterStateSchema>;
-
-// ---- Event maps ----------------------------------------------------------
-// These tell TypeScript which messages exist in each direction, so a typo in
-// an event name or a wrong payload is caught before the code ever runs.
-
-export interface ClientToServerEvents {
-  'counter:increment': (payload: CounterIncrement) => void;
-}
+export type ClientToServerEvents = {
+  [K in CommandName]: (payload: CommandInput<K>, ack: (reply: CommandReply) => void) => void;
+};
 
 export interface ServerToClientEvents {
-  'counter:update': (payload: CounterState) => void;
+  /** Your current view of the game. Sent on connect, on login/join, and after every change. */
+  'state:sync': (view: View | null) => void;
+  /** You were removed from the session by the DM. */
+  'session:kicked': (payload: { reason: string }) => void;
 }
