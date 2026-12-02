@@ -215,7 +215,7 @@ export function PlayerApp() {
       ) : (
         <>
           <RollPrompt view={view} />
-          <header data-tour="header" className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-gold-dim/30 bg-charcoal/95 px-4 py-2 backdrop-blur">
+          <header data-tour="header" className="bar-top sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-2">
             <div className="min-w-0">
               <p className="truncate font-serif text-gold">{view.scene.title || view.campaignName}</p>
               <p className="truncate text-[11px] text-parchment-faint">{formatDate(view.gameMinutes)}</p>
@@ -245,7 +245,7 @@ export function PlayerApp() {
             <p className="border-b border-gold-dim/20 px-4 py-2 font-serif text-sm italic text-parchment-dim">{view.scene.narration}</p>
           )}
 
-          <main data-tour="main" className="mx-auto w-full max-w-xl flex-1 p-3 pb-28">
+          <main data-tour="main" className="mx-auto w-full max-w-xl flex-1 px-4 pt-5 pb-28">
             <HumanReroll view={view} />
             {tab === 'sheet' && c && <SheetTab c={c} />}
             {tab === 'act' && c && <ActTab view={view} />}
@@ -283,7 +283,7 @@ export function PlayerApp() {
           </main>
 
           <nav
-            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-gold-dim/40 bg-charcoal/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+            className="bar-bottom fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 pb-[env(safe-area-inset-bottom)]"
             aria-label="Player tabs"
           >
             {TABS.map((t) => {
@@ -295,7 +295,7 @@ export function PlayerApp() {
                   type="button"
                   onClick={() => setTab(t.key)}
                   aria-current={tab === t.key ? 'page' : undefined}
-                  className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${tab === t.key ? 'text-gold' : 'text-parchment-dim'}`}
+                  className={`tab-btn relative flex min-h-14 flex-col items-center justify-center gap-0.5 font-serif text-xs ${tab === t.key ? 'text-gold' : 'text-parchment-dim'}`}
                 >
                   <span className="text-lg leading-none" aria-hidden="true">
                     {t.icon}

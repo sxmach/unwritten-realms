@@ -121,7 +121,7 @@ export function ActTab({ view }: { view: PlayerView }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       {fighting && <CombatPanel view={view} />}
 
       {gone ? (

@@ -16,7 +16,7 @@ export function JournalTab({ view }: { view: PlayerView }) {
   const myFavours = view.favours.filter((f) => !f.characterId || f.characterId === view.myCharacter?.id);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       <Panel title="The story so far">
         <LogList log={view.log} className="max-h-[50dvh]" />
       </Panel>

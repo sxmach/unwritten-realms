@@ -17,7 +17,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
   const d = deriveSheet(c);
   const cls = CLASSES[c.classKey];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       <Panel>
         <div className="flex items-start justify-between gap-3">
           <div>

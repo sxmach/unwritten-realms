@@ -48,7 +48,7 @@ function Login() {
 
 function Header({ view, onRules, onTour }: { view: DmView; onRules: () => void; onTour: () => void }) {
   return (
-    <header data-tour="header" className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-gold-dim/40 bg-charcoal/95 px-5 py-2 backdrop-blur">
+    <header data-tour="header" className="bar-top sticky top-0 z-30 flex items-center justify-between gap-4 px-5 py-2">
       <div className="flex items-baseline gap-3">
         <span className="font-serif text-xl text-gold" lang="hi">
           अनलिखे लोक
@@ -105,16 +105,16 @@ export function DmApp() {
       <Toasts />
       <DiceReveal results={view.rollResults} />
       <Header view={view} onRules={guide.replayRules} onTour={guide.replayTour} />
-      <main className="grid gap-4 p-4 lg:grid-cols-[20rem_minmax(0,1fr)_24rem]">
-        <div className="flex flex-col gap-4">
+      <main className="grid gap-6 p-4 lg:grid-cols-[20rem_minmax(0,1fr)_24rem]">
+        <div className="flex flex-col gap-6">
           <SessionPanel view={view} />
           <PartyPanel view={view} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-6">
           <CombatPanel view={view} />
           <TablePanel view={view} />
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           <ScenePanel view={view} />
           <Panel tour="log" title="Log">
             <LogList log={view.log} showVisibility className="max-h-[28rem]" />

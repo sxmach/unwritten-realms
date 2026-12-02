@@ -165,7 +165,7 @@ export function TablePanel({ view }: { view: DmView }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <Panel tour="actions" title="Action queue" right={pending.length > 0 && <span className="rounded-full bg-vermilion px-2 text-sm">{pending.length}</span>}>
         <ul className="flex flex-col gap-2">
           {pending.map((a) => (
