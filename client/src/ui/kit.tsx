@@ -14,17 +14,18 @@ export function Button({
   className = '',
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; small?: boolean }) {
+  // The materials live in index.css: cast bronze, rusted iron, sindoor lacquer.
   const tones: Record<Tone, string> = {
-    gold: 'border-gold bg-gold/15 text-parchment hover:bg-gold/25 active:bg-gold/35',
-    ghost: 'border-gold-dim/60 text-parchment-dim hover:bg-charcoal-high hover:text-parchment',
-    danger: 'border-vermilion/80 bg-vermilion/15 text-parchment hover:bg-vermilion/30',
-    quiet: 'border-transparent text-parchment-dim hover:text-parchment hover:bg-charcoal-high',
+    gold: 'btn-bronze',
+    ghost: 'btn-iron',
+    danger: 'btn-rust',
+    quiet: 'btn-quiet',
   };
   return (
     <button
       type="button"
       {...rest}
-      className={`${small ? 'min-h-8 px-2.5 text-sm' : 'min-h-11 px-4'} rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${tones[tone]} ${className}`}
+      className={`btn ${small ? 'min-h-8 px-2.5 text-sm' : 'min-h-11 px-4 text-[17px]'} rounded-sm disabled:cursor-not-allowed disabled:opacity-40 ${tones[tone]} ${className}`}
     />
   );
 }

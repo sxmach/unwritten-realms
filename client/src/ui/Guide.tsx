@@ -96,7 +96,7 @@ export function RulesIntro({ role, onDone }: { role: Role; onDone: () => void })
   }, [i]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-ink" role="dialog" aria-modal="true" aria-label="How to play">
+    <div className="backdrop fixed inset-0 z-[70] flex flex-col bg-charcoal" role="dialog" aria-modal="true" aria-label="How to play">
       <header className="flex items-center justify-between gap-3 border-b border-gold-dim/30 px-4 py-3">
         <span className="label">
           The rules · {i + 1} of {pages.length}
@@ -110,10 +110,15 @@ export function RulesIntro({ role, onDone }: { role: Role; onDone: () => void })
           <span key={p.key} className={`h-1 flex-1 rounded ${n <= i ? 'bg-gold' : 'bg-charcoal-high'}`} />
         ))}
       </div>
-      <div ref={scroller} className="flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-xl px-5 py-6">
-          <PageBody page={pages[i]!} />
+      {/* The rules unroll like a palm-leaf scroll between two rollers. */}
+      <div className="mx-auto mt-4 flex min-h-0 w-full max-w-2xl flex-1 flex-col">
+        <div className="scroll-roller" aria-hidden="true" />
+        <div ref={scroller} className="scroll-sheet min-h-0 flex-1 overflow-y-auto">
+          <div className="px-5 py-7 sm:px-9">
+            <PageBody page={pages[i]!} />
+          </div>
         </div>
+        <div className="scroll-roller" aria-hidden="true" />
       </div>
       <footer className="mx-auto flex w-full max-w-xl gap-3 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Button tone="ghost" className="flex-1" disabled={i === 0} onClick={() => setI(i - 1)}>

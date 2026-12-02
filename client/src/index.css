@@ -1,28 +1,29 @@
 @import 'tailwindcss';
 
 /*
-  Visual direction (GDD Decision 53): illuminated manuscript meets miniature
-  painting. Aged parchment, charcoal, muted gold, restrained vermilion; dark
-  mode by default. Serif for titles and world terms (with Devanagari), a clear
-  sans-serif for numbers and rules so the sheet stays readable on a phone.
-  These colours become Tailwind classes: bg-charcoal, text-parchment, border-gold…
+  Visual direction: temple bronze and burnt palm-leaf (GDD Decision 53, made
+  older and rustier). Panels are dark ash-stone slabs held in corroded bronze
+  frames, with a cast lotus at each corner; the rules unroll as a scroll.
+  The ornaments are SVG files in client/public/ornaments, editable in any
+  vector app. These colours become Tailwind classes (bg-charcoal, text-gold…);
+  the names are kept from the first theme so every screen picks them up.
 */
 @theme {
-  --color-ink: #121010;
-  --color-charcoal: #1a1714;
-  --color-charcoal-raised: #24201b;
-  --color-charcoal-high: #2f2a23;
-  --color-parchment: #e9dec4;
-  --color-parchment-dim: #b9ad92;
-  --color-parchment-faint: #8a8070;
-  --color-gold: #c9a65a;
-  --color-gold-dim: #8f7640;
-  --color-vermilion: #cf4f33;
-  --color-vermilion-dim: #8a3524;
-  --color-jade: #6f9a7a;
-  --color-indigo: #6a7fb0;
+  --color-ink: #0e0a07; /* soot */
+  --color-charcoal: #16110d; /* temple stone in shadow */
+  --color-charcoal-raised: #1f1812;
+  --color-charcoal-high: #2c2219;
+  --color-parchment: #e8d8b6; /* ash-pale palm leaf */
+  --color-parchment-dim: #bba886;
+  --color-parchment-faint: #8a7a62;
+  --color-gold: #d2a253; /* polished bronze */
+  --color-gold-dim: #7a5226; /* tarnished bronze */
+  --color-vermilion: #c4482b; /* sindoor red */
+  --color-vermilion-dim: #6e2a17; /* rust */
+  --color-jade: #5e9c86; /* verdigris */
+  --color-indigo: #7a8cc0;
 
-  --font-serif: 'Noto Serif Devanagari', 'Tiro Devanagari Hindi', Georgia, serif;
+  --font-serif: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
   --font-sans: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 }
 
@@ -32,62 +33,241 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  /* A faint warm vignette, like lamplight on a page. */
-  background-image: radial-gradient(ellipse at 50% 0%, #2a241c 0%, #1a1714 55%, #121010 100%);
+body,
+.backdrop {
+  /* Lamplight from above, rust pooling at the edges, stone grain, a faint jaali lattice. */
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgb(210 162 83 / 0.13), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgb(142 59 29 / 0.18), transparent 45%),
+    radial-gradient(ellipse at 100% 90%, rgb(94 156 134 / 0.07), transparent 40%),
+    url('/ornaments/grain.svg'),
+    url('/ornaments/jaali.svg'),
+    radial-gradient(ellipse at 50% 40%, #1d1610 0%, #130e0a 70%, #0b0805 100%);
   background-attachment: fixed;
   min-height: 100dvh;
 }
 
-/* A manuscript panel: a dark page with a thin gold rule and small corner marks. */
+/* ---- Panels: ash-stone slab in a corroded bronze frame -------------------- */
+
 .panel {
-  @apply relative rounded-md border border-gold-dim/50 bg-charcoal-raised/90;
-  box-shadow: inset 0 0 0 3px rgb(18 16 16 / 0.6), inset 0 0 0 4px rgb(201 166 90 / 0.12);
+  position: relative;
+  border: 3px solid transparent;
+  border-image: linear-gradient(135deg, #e0b466, #7a5226 22%, #3c2a16 45%, #4f7f6c 58%, #7a5226 75%, #c08c45) 1;
+  background-image:
+    radial-gradient(circle at 0% 100%, rgb(142 59 29 / 0.28), transparent 42%),
+    radial-gradient(circle at 100% 0%, rgb(94 156 134 / 0.1), transparent 35%),
+    url('/ornaments/grain.svg'),
+    linear-gradient(170deg, #241c15, #18120d 60%, #130e0a);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.7),
+    inset 0 0 28px rgb(0 0 0 / 0.75),
+    0 8px 22px rgb(0 0 0 / 0.55);
 }
+
+/* Cast-bronze lotus at all four corners: the top pair on ::before, and the
+   same pair turned upside down on ::after for the bottom corners. */
 .panel::before,
 .panel::after {
   content: '';
   position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: var(--color-gold);
-  opacity: 0.7;
+  left: -13px;
+  right: -13px;
+  height: 48px;
+  background:
+    url('/ornaments/corner.svg') left top / 48px 48px no-repeat,
+    url('/ornaments/corner-mirror.svg') right top / 48px 48px no-repeat;
   pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.6));
 }
 .panel::before {
-  top: -1px;
-  left: -1px;
-  border-top: 2px solid;
-  border-left: 2px solid;
-  border-top-left-radius: 6px;
+  top: -13px;
 }
 .panel::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 2px solid;
-  border-right: 2px solid;
-  border-bottom-right-radius: 6px;
+  bottom: -13px;
+  transform: rotate(180deg);
 }
 
-/* A thin ornamental divider. */
+/* A panel's heading sits on a tarnished bronze nameplate. */
+.panel > header > .title {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.15em 1.1em 0.05em;
+  background:
+    url('/ornaments/grain.svg'),
+    linear-gradient(180deg, #4a331c, #2a1c0f 55%, #1d130a);
+  clip-path: polygon(0.7em 0, calc(100% - 0.7em) 0, 100% 50%, calc(100% - 0.7em) 100%, 0.7em 100%, 0 50%);
+  color: #ecc77a;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 8px rgb(210 162 83 / 0.25);
+  box-shadow: inset 0 1px 0 rgb(255 220 150 / 0.25);
+}
+
+/* An ornamental divider: a bronze line with a bead in the middle. */
 .rule {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-gold-dim), transparent);
+  height: 9px;
+  background:
+    radial-gradient(circle, #d2a253 0 2.5px, #3c2a16 3px 4px, transparent 4.5px) center / 12px 9px no-repeat,
+    linear-gradient(90deg, transparent, #5a3d1c 18%, #c08c45 50%, #5a3d1c 82%, transparent) center / 100% 1px no-repeat;
 }
 
 .title {
-  @apply font-serif text-gold tracking-wide;
+  @apply font-serif text-gold;
+  letter-spacing: 0.02em;
 }
 
+/* Small field names, in a quiet engraved serif. */
 .label {
-  @apply text-[11px] uppercase tracking-[0.18em] text-parchment-faint;
+  @apply font-serif text-[13px] text-gold/70;
+  letter-spacing: 0.01em;
 }
 
+/* Recessed stone wells for typing. */
 input,
 textarea,
 select {
-  @apply rounded border border-gold-dim/50 bg-ink/60 px-3 py-2 text-parchment placeholder:text-parchment-faint/70;
-  @apply focus:border-gold focus:outline-none;
+  @apply rounded-sm px-3 py-2 text-parchment placeholder:text-parchment-faint/70;
+  border: 1px solid #4a3418;
+  background: linear-gradient(180deg, #0b0806, #15100c);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.8);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #c08c45;
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.8),
+    0 0 0 2px rgb(94 156 134 / 0.35);
+}
+input[type='checkbox'] {
+  accent-color: #c08c45;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* ---- Buttons: cast bronze, rusted iron, sindoor lacquer -------------------- */
+
+.btn {
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
+  transition:
+    filter 0.15s,
+    transform 0.05s;
+}
+.btn:not(:disabled):active {
+  transform: translateY(1px);
+}
+.btn:focus-visible {
+  outline: 2px solid #5e9c86;
+  outline-offset: 2px;
+}
+.btn-bronze {
+  color: #1d1208;
+  font-weight: 600;
+  border: 1px solid #1e1208;
+  background:
+    url('/ornaments/grain.svg'),
+    linear-gradient(180deg, #e6bd6e 0%, #b9853f 38%, #8a5f2a 70%, #5e4220 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 236 190 / 0.6),
+    inset 0 -2px 0 rgb(0 0 0 / 0.3),
+    0 2px 4px rgb(0 0 0 / 0.5);
+  text-shadow: 0 1px 0 rgb(255 225 160 / 0.45);
+}
+.btn-bronze:not(:disabled):hover {
+  filter: brightness(1.12);
+}
+.btn-iron {
+  color: var(--color-parchment-dim);
+  border: 1px solid #5a2f1a;
+  background:
+    radial-gradient(circle at 15% 80%, rgb(142 59 29 / 0.45), transparent 35%),
+    radial-gradient(circle at 85% 20%, rgb(142 59 29 / 0.3), transparent 30%),
+    url('/ornaments/grain.svg'),
+    linear-gradient(180deg, #3a2c23, #241a14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 4px rgb(0 0 0 / 0.5);
+}
+.btn-iron:not(:disabled):hover {
+  color: var(--color-parchment);
+  filter: brightness(1.2);
+}
+.btn-rust {
+  color: #f4dcc4;
+  border: 1px solid #2a0d05;
+  background:
+    url('/ornaments/grain.svg'),
+    linear-gradient(180deg, #c4482b, #8e3b1d 55%, #5a1f0e);
+  box-shadow:
+    inset 0 1px 0 rgb(255 200 170 / 0.35),
+    0 2px 4px rgb(0 0 0 / 0.5);
+}
+.btn-rust:not(:disabled):hover {
+  filter: brightness(1.15);
+}
+.btn-quiet {
+  color: var(--color-parchment-dim);
+  border: 1px solid transparent;
+  background: transparent;
+}
+.btn-quiet:not(:disabled):hover {
+  color: var(--color-gold);
+  background: rgb(210 162 83 / 0.08);
+}
+
+/* ---- The rules scroll: a palm-leaf sheet between two rollers --------------- */
+
+.scroll-roller {
+  position: relative;
+  height: 20px;
+  margin: 0 22px;
+  border-radius: 10px;
+  background:
+    url('/ornaments/grain.svg'),
+    linear-gradient(180deg, #1c0f07 0%, #5c3820 28%, #8a5a33 45%, #4a2a16 72%, #170b05 100%);
+  box-shadow: 0 5px 10px rgb(0 0 0 / 0.7);
+  z-index: 1;
+}
+/* Bronze finials, shaped like a kalash, at both ends of each roller. */
+.scroll-roller::before,
+.scroll-roller::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 20px;
+  height: 32px;
+  border: 1px solid #1e1208;
+  border-radius: 45% 45% 40% 40% / 35% 35% 65% 65%;
+  background: radial-gradient(circle at 38% 30%, #f6dc9c, #c08c45 40%, #6b4720 80%, #3a2510);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.6);
+}
+.scroll-roller::before {
+  left: -18px;
+}
+.scroll-roller::after {
+  right: -18px;
+}
+.scroll-sheet {
+  margin: -6px 30px;
+  border-left: 1px solid rgb(0 0 0 / 0.6);
+  border-right: 1px solid rgb(0 0 0 / 0.6);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.55), transparent 7%, transparent 93%, rgb(0 0 0 / 0.55)),
+    linear-gradient(180deg, rgb(0 0 0 / 0.5), transparent 4%, transparent 96%, rgb(0 0 0 / 0.5)),
+    radial-gradient(circle at 10% 85%, rgb(142 59 29 / 0.2), transparent 30%),
+    url('/ornaments/grain.svg'),
+    #1e1711;
+}
+@media (max-width: 480px) {
+  .scroll-roller {
+    margin: 0 22px;
+  }
+  .scroll-sheet {
+    margin: -6px 28px;
+  }
 }
 
 /* Ink-wash reveal for newly discovered map places. */
