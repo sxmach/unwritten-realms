@@ -167,7 +167,7 @@ function attack(
   }
   tx.push(['rollResults'], {
     id: tx.id('rr'), requestId: null, characterId: attacker.characterId ?? target.characterId ?? '', characterName: attacker.name,
-    label: `Attack: ${weapon.name} → ${target.name}`, dice, natural, modifier: weapon.attackBonus, total: result.total, dc: ac,
+    label: weapon.name ? `Attack: ${weapon.name} → ${target.name}` : `Attack → ${target.name}`, dice, natural, modifier: weapon.attackBonus, total: result.total, dc: ac,
     mode: 'attack', outcome: result.critical ? 'exceptional' : result.hit ? 'success' : 'failure', playerEntered: false,
     secret: false, visibleTo: [], cost: result.hit ? `${damage} damage` : '', costResolved: true, at: tx.now,
   });
@@ -175,7 +175,7 @@ function attack(
 
   const what = result.critical ? 'CRITICAL hit' : result.hit ? 'hit' : 'miss';
   tx.log(
-    `${attacker.name} attacks ${target.name} with ${weapon.name}: ${result.total} vs AC ${ac} — ${what}${result.hit ? ` for ${damage} damage` : ''}.`,
+    `${attacker.name} attacks ${target.name}${weapon.name ? ` with ${weapon.name}` : ''}: ${result.total} vs AC ${ac} — ${what}${result.hit ? ` for ${damage} damage` : ''}.`,
     { kind: 'public' },
     'combat',
   );
@@ -329,11 +329,12 @@ export const combatHandlers: HandlerMap = {
     attack(tx, { name: c.name, characterId: c.id }, target, weapon, advantage);
   },
 
-  'combat:minor': (tx) => {
+  'combat:minor': (tx, { what }) => {
     const { cb, c } = myTurn(tx);
     if (cb.minorUsed) fail('You have already used your Minor action.');
     tx.set([...C, 'combatants', cb.id, 'minorUsed'], true);
-    tx.log(`${c.name} uses a Minor action.`, { kind: 'public' }, 'combat');
+    // The player says what it was (draw a weapon, drink a potion…) so the DM can follow.
+    tx.log(what ? `${c.name} uses a Minor action: ${what}.` : `${c.name} uses a Minor action.`, { kind: 'public' }, 'combat');
   },
 
   'combat:endTurn': (tx) => {
@@ -352,7 +353,7 @@ export const combatHandlers: HandlerMap = {
     const t = ENEMIES.find((x) => x.key === e.enemyKey) ?? fail('Unknown enemy.');
     const target = combatant(tx, targetId);
     tx.set([...C, 'combatants', e.id, 'actionUsed'], true);
-    attack(tx, { name: e.name, characterId: null }, target, { name: 'attack', attackBonus: t.attackBonus, damage: t.damage }, 'none');
+    attack(tx, { name: e.name, characterId: null }, target, { name: '', attackBonus: t.attackBonus, damage: t.damage }, 'none');
   },
 
   'combat:enemyAuto': (tx, { combatantId }) => {
@@ -367,7 +368,7 @@ export const combatHandlers: HandlerMap = {
         tx.set([...C, 'combatants', e.id, 'y'], to.y);
       }
       if (gridDistance(to, foe) <= 1) {
-        attack(tx, { name: e.name, characterId: null }, tx.s.combat.combatants[foe.id]!, { name: 'attack', attackBonus: t.attackBonus, damage: t.damage }, 'none');
+        attack(tx, { name: e.name, characterId: null }, tx.s.combat.combatants[foe.id]!, { name: '', attackBonus: t.attackBonus, damage: t.damage }, 'none');
       } else {
         tx.log(`${e.name} closes in.`, { kind: 'public' }, 'combat');
       }

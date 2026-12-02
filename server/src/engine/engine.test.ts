@@ -250,6 +250,18 @@ describe('tactical combat (Step 20)', () => {
     t.dm('combat:rollInitiative', {});
     expect(() => t.as(a.playerId, 'combat:endTurn', {})).toThrow(/isn't your turn/);
   });
+
+  it('a Minor action is logged with what it was, once per turn', () => {
+    const t = makeGame([10]);
+    const a = t.join('Asha');
+    t.dm('combat:start', {});
+    t.dm('combat:addEnemy', { enemyKey: 'wolf', count: 1 });
+    t.setRolls([20, 1]); // Asha goes first
+    t.dm('combat:rollInitiative', {});
+    t.as(a.playerId, 'combat:minor', { what: 'Drink a potion' });
+    expect(t.game.state.log.some((l) => l.text === "Asha's hero uses a Minor action: Drink a potion.")).toBe(true);
+    expect(() => t.as(a.playerId, 'combat:minor', {})).toThrow(/already used your Minor/);
+  });
 });
 
 describe('bots', () => {

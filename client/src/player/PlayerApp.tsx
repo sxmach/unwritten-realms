@@ -1,7 +1,7 @@
 // The player app (phone). Opens on the character sheet; everything else is one
 // tap away in the bottom bar (GDD "Player interface").
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CLASSES, PLAYER_TOUR } from '@ur/shared/content';
 import { formatDate } from '@ur/shared/rules';
 import type { PlayerView } from '@ur/shared/types';
@@ -10,7 +10,7 @@ import { RulesIntro, Tour, useGuide } from '../ui/Guide.tsx';
 import { Button, ConnectionDot, Field, Panel, Sheet, Toasts } from '../ui/kit.tsx';
 import { MapView } from '../ui/MapView.tsx';
 import { forgetToken, send, useStore } from '../ui/socket.ts';
-import { check } from '../ui/toast.ts';
+import { check, toast } from '../ui/toast.ts';
 import { ActTab } from './ActTab.tsx';
 import { BagTab } from './BagTab.tsx';
 import { CreateCharacter } from './CreateCharacter.tsx';
@@ -175,6 +175,19 @@ export function PlayerApp() {
   useEffect(() => {
     if (fighting) setTab('act');
   }, [fighting]);
+
+  // Tell the player when their HP changes: in a fight the hit is easy to miss
+  // while looking at the map. Reloads start fresh, so no notice for old damage.
+  const hpNow = view?.myCharacter ? { id: view.myCharacter.id, hp: view.myCharacter.hp } : null;
+  const lastHp = useRef<{ id: string; hp: number } | null>(null);
+  useEffect(() => {
+    const prev = lastHp.current;
+    lastHp.current = hpNow;
+    if (!prev || !hpNow || prev.id !== hpNow.id || prev.hp === hpNow.hp) return;
+    const diff = hpNow.hp - prev.hp;
+    if (diff < 0) toast(`You take ${-diff} damage. HP ${hpNow.hp}.`, 'error');
+    else toast(`You recover ${diff} HP. HP ${hpNow.hp}.`);
+  }, [hpNow?.id, hpNow?.hp]);
 
   if (!ready) return <p className="p-6 text-center text-parchment-dim">Connecting to the table…</p>;
   if (!view) {

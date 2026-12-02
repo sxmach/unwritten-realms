@@ -79,3 +79,6 @@ export const COST_LIBRARY: { key: string; name: string; effect?: 'injury' | 'exh
 export const STANDARD_ACTIONS = [
   'Attack', 'Move', 'Cast', 'Use Item', 'Interact', 'Persuade', 'Deceive', 'Stealth', 'Investigate', 'Defend', 'Flee',
 ];
+
+/** Examples of a Minor action, offered when a player uses one in a fight (GDD combat: a turn). */
+export const MINOR_ACTIONS = ['Draw a weapon', 'Drink a potion', 'Speak a command word'];

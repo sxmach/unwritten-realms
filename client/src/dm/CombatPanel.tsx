@@ -33,6 +33,12 @@ export function CombatPanel({ view }: { view: DmView }) {
   const current = combat.round > 0 ? combat.combatants[combat.order[combat.turnIndex]!] : undefined;
   const sel = selected ? combat.combatants[selected] : undefined;
   const pcs = all.filter((c) => c.kind === 'pc' && !c.defeated);
+  const enemies = all.filter((c) => c.kind === 'enemy');
+  // A nudge, not an automatic end: the DM may still want a turn for talk or looting.
+  const allEnemiesDown = combat.round > 0 && enemies.length > 0 && enemies.every((c) => c.defeated);
+  const endFight = () => {
+    if (confirm('End the fight?')) void send('combat:end', {}).then((r) => check(r));
+  };
   const pcHp = (cid: string) => {
     const c = view.characters.find((x) => x.id === cid);
     return c ? { hp: c.hp, hpMax: c.hpMax } : null;
@@ -44,7 +50,15 @@ export function CombatPanel({ view }: { view: DmView }) {
   };
 
   return (
-    <Panel tour="combat" title={`Combat · round ${combat.round || 'setup'}`} right={<Button small tone="quiet" onClick={() => { if (confirm('End the fight?')) void send('combat:end', {}).then((r) => check(r)); }}>End fight</Button>}>
+    <Panel tour="combat" title={`Combat · round ${combat.round || 'setup'}`} right={<Button small tone="quiet" onClick={endFight}>End fight</Button>}>
+      {allEnemiesDown && (
+        <div role="status" className="mb-3 flex items-center justify-between gap-2 rounded border border-gold/60 bg-gold/10 p-2.5 text-sm">
+          <span className="font-serif text-gold">All enemies are down.</span>
+          <Button small onClick={endFight}>
+            End fight
+          </Button>
+        </div>
+      )}
       <TurnOrder combat={combat} />
       <div className="my-3">
         <CombatGrid

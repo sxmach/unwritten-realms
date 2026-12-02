@@ -16,6 +16,8 @@ export interface AbilityInfo {
   focusCost: number;
   /** Forbidden abilities cost Corruption instead of Focus. */
   corruptionCost?: number;
+  /** Still a stand-in until the GDD designs class abilities (see the note above). */
+  placeholder?: boolean;
 }
 
 export interface ClassInfo {
@@ -41,28 +43,28 @@ const list: ClassInfo[] = [
     keyAttributes: ['bala', 'dum'], hitDie: 10, magic: [], focusAttribute: null,
     skillChoices: { count: 2, from: ['athletics', 'intimidation', 'perception', 'survival', 'acrobatics', 'insight'] },
     kit: ['talwar', 'shield', 'heavyArmour', 'rations'],
-    abilities: [{ key: 'rally', name: 'Rally (placeholder)', text: 'Shout courage to an ally who can hear you.', focusCost: 0 }],
+    abilities: [{ key: 'rally', name: 'Rally', placeholder: true, text: 'Shout courage to an ally who can hear you.', focusCost: 0 }],
   },
   {
     key: 'rakshaka', name: 'Rakshaka', devanagari: 'रक्षक', role: 'Defender, battlefield control, warding',
     keyAttributes: ['dum', 'soojh'], hitDie: 10, magic: ['spiritual'], focusAttribute: 'soojh',
     skillChoices: { count: 2, from: ['athletics', 'insight', 'perception', 'spiritLore', 'intimidation', 'medicine'] },
     kit: ['spear', 'shield', 'lightArmour', 'rations'],
-    abilities: [{ key: 'ward', name: 'Ward (placeholder)', text: 'Raise a protective ward over yourself or an ally.', focusCost: 2 }],
+    abilities: [{ key: 'ward', name: 'Ward', placeholder: true, text: 'Raise a protective ward over yourself or an ally.', focusCost: 2 }],
   },
   {
     key: 'dhanurdhara', name: 'Dhanurdhara', devanagari: 'धनुर्धर', role: 'Ranged combat, tracking, survival',
     keyAttributes: ['phurti', 'soojh'], hitDie: 8, magic: [], focusAttribute: null,
     skillChoices: { count: 2, from: ['survival', 'perception', 'stealth', 'nature', 'animalHandling', 'athletics'] },
     kit: ['bow', 'arrows', 'katar', 'lightArmour'],
-    abilities: [{ key: 'track', name: 'Read the Trail (placeholder)', text: 'Study tracks to learn who passed and when.', focusCost: 0 }],
+    abilities: [{ key: 'track', name: 'Read the Trail', placeholder: true, text: 'Study tracks to learn who passed and when.', focusCost: 0 }],
   },
   {
     key: 'chora', name: 'Chora', devanagari: 'चोर', role: 'Stealth, deception, traps, opportunistic strikes',
     keyAttributes: ['phurti', 'prabhav'], hitDie: 8, magic: [], focusAttribute: null,
     skillChoices: { count: 3, from: ['stealth', 'sleight', 'deception', 'acrobatics', 'investigation', 'perception', 'persuasion'] },
     kit: ['katar', 'throwingDiscs', 'lightArmour', 'thievesTools'],
-    abilities: [{ key: 'vanish', name: 'Slip Away (placeholder)', text: 'Vanish into a crowd or shadow when no one is watching closely.', focusCost: 0 }],
+    abilities: [{ key: 'vanish', name: 'Slip Away', placeholder: true, text: 'Vanish into a crowd or shadow when no one is watching closely.', focusCost: 0 }],
   },
   {
     key: 'vaidya', name: 'Vaidya', devanagari: 'वैद्य', role: 'Medicine, restoration, protection',
@@ -70,8 +72,8 @@ const list: ClassInfo[] = [
     skillChoices: { count: 2, from: ['medicine', 'nature', 'insight', 'spiritLore', 'ancientLore', 'persuasion'] },
     kit: ['lathi', 'healerKit', 'healingDraught', 'lightArmour'],
     abilities: [
-      { key: 'mend', name: 'Mend (placeholder)', text: 'Close wounds with herbs and a mantra. The DM sets how much it heals.', focusCost: 1 },
-      { key: 'calm', name: 'Calm the Fevered (placeholder)', text: 'Ease fear, poison or a spirit\'s grip on someone you touch.', focusCost: 2 },
+      { key: 'mend', name: 'Mend', placeholder: true, text: 'Close wounds with herbs and a mantra. The DM sets how much it heals.', focusCost: 1 },
+      { key: 'calm', name: 'Calm the Fevered', placeholder: true, text: 'Ease fear, poison or a spirit\'s grip on someone you touch.', focusCost: 2 },
     ],
   },
   {
@@ -80,8 +82,8 @@ const list: ClassInfo[] = [
     skillChoices: { count: 2, from: ['occultLore', 'ancientLore', 'spiritLore', 'deception', 'intimidation', 'insight'] },
     kit: ['lathi', 'grimoire', 'chalkAndAsh'],
     abilities: [
-      { key: 'bind', name: 'Bind a Lesser Spirit (placeholder)', text: 'Command a minor spirit to answer one question.', focusCost: 2 },
-      { key: 'bloodRite', name: 'Blood Rite (forbidden, placeholder)', text: 'A forbidden rite of great power. Costs Corruption, not Focus.', focusCost: 0, corruptionCost: 1 },
+      { key: 'bind', name: 'Bind a Lesser Spirit', placeholder: true, text: 'Command a minor spirit to answer one question.', focusCost: 2 },
+      { key: 'bloodRite', name: 'Blood Rite', placeholder: true, text: 'A forbidden rite of great power. Costs Corruption, not Focus.', focusCost: 0, corruptionCost: 1 },
     ],
     underReview: true,
   },

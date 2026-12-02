@@ -49,7 +49,7 @@ export const playerCommands = {
   'pause:tap': z.object({}),
   'combat:move': z.object({ x: z.number().int().min(0).max(63), y: z.number().int().min(0).max(63) }),
   'combat:attack': z.object({ targetId: id, inventoryLineId: id.nullable() }),
-  'combat:minor': z.object({}),
+  'combat:minor': z.object({ what: z.string().trim().max(80).optional() }),
   'combat:endTurn': z.object({}),
   'inventory:equip': z.object({ lineId: id, equipped: z.boolean() }),
   'inventory:drop': z.object({ lineId: id }),

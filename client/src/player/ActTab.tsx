@@ -2,13 +2,66 @@
 // (GDD Decisions 09, 42), and in a tactical fight the grid and turn controls.
 
 import { useMemo, useState } from 'react';
-import { CLASSES, STANDARD_ACTIONS } from '@ur/shared/content';
+import { CLASSES, MINOR_ACTIONS, STANDARD_ACTIONS } from '@ur/shared/content';
 import { deriveSheet, gridDistance, reachableSquares, weaponOptions } from '@ur/shared/rules';
 import type { Combatant, PlayerView } from '@ur/shared/types';
 import { CombatGrid, TurnOrder } from '../ui/CombatGrid.tsx';
 import { Button, Panel } from '../ui/kit.tsx';
 import { send } from '../ui/socket.ts';
 import { check } from '../ui/toast.ts';
+
+/** Damage as players read it: "1d6+2", or a flat number when there is no die to roll (unarmed). */
+function damageText(d: { count: number; sides: number; bonus: number }) {
+  if (d.sides <= 1) return `${d.count + d.bonus} damage`;
+  return `${d.count}d${d.sides}${d.bonus ? `${d.bonus > 0 ? '+' : ''}${d.bonus}` : ''}`;
+}
+
+/** The Minor action: the player says what it is, so the DM can follow along. */
+function MinorAction({ used }: { used: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState('');
+  const use = (what: string) =>
+    void send('combat:minor', { what: what.trim() || undefined }).then((r) => {
+      if (check(r)) {
+        setOpen(false);
+        setOwn('');
+      }
+    });
+  if (!open)
+    return (
+      <Button tone="ghost" disabled={used} onClick={() => setOpen(true)}>
+        Minor action
+      </Button>
+    );
+  return (
+    <div className="col-span-2 flex flex-col gap-2 rounded border border-gold-dim/50 p-2">
+      <p className="label">Minor action</p>
+      <div className="flex flex-wrap gap-1.5">
+        {MINOR_ACTIONS.map((m) => (
+          <Button key={m} small tone="ghost" onClick={() => use(m)}>
+            {m}
+          </Button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input
+          value={own}
+          onChange={(e) => setOwn(e.target.value)}
+          maxLength={80}
+          placeholder="Or write your own"
+          aria-label="Your own minor action"
+          className="min-w-0 flex-1 py-1 text-sm"
+        />
+        <Button small disabled={!own.trim()} onClick={() => use(own)}>
+          Do it
+        </Button>
+      </div>
+      <Button small tone="quiet" onClick={() => setOpen(false)}>
+        Not now
+      </Button>
+    </div>
+  );
+}
 
 const STATUS_LABEL = { pending: 'Waiting for the DM', 'awaiting-roll': 'Roll requested', resolved: 'Resolved', rejected: 'Turned down' };
 
@@ -78,17 +131,14 @@ function CombatPanel({ view }: { view: PlayerView }) {
             <select value={weapon.lineId ?? ''} onChange={(e) => setWeaponId(e.target.value || null)} className="min-w-0 flex-1 py-1">
               {weapons.map((w) => (
                 <option key={w.lineId ?? 'unarmed'} value={w.lineId ?? ''}>
-                  {w.name} (+{w.attackBonus}, {w.damage.count}d{w.damage.sides}
-                  {w.damage.bonus ? `${w.damage.bonus > 0 ? '+' : ''}${w.damage.bonus}` : ''}, reach {w.range})
+                  {w.name} (+{w.attackBonus}, {damageText(w.damage)}, reach {w.range})
                 </option>
               ))}
             </select>
           </label>
           <p className="text-xs text-parchment-faint">Tap a glowing square to move. Tap an enemy ringed in red to attack.</p>
           <div className="grid grid-cols-2 gap-2">
-            <Button tone="ghost" disabled={me.minorUsed} onClick={() => void send('combat:minor', {}).then((r) => check(r))}>
-              Minor action
-            </Button>
+            <MinorAction used={me.minorUsed} />
             <Button onClick={() => void send('combat:endTurn', {}).then((r) => check(r))}>End turn</Button>
           </div>
         </div>
@@ -148,7 +198,7 @@ export function ActTab({ view }: { view: PlayerView }) {
             rows={3}
             maxLength={2000}
             className="w-full"
-            placeholder={kind === 'freeform' ? 'Describe anything you want to try…' : `${kind.startsWith('ability:') ? 'Use it how?' : kind}: describe it…`}
+            placeholder={kind === 'freeform' ? 'Describe anything you want to try…' : kind.startsWith('ability:') ? 'How do you use it?' : `${kind}: describe it…`}
           />
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-sm">

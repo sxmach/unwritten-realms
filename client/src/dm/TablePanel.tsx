@@ -2,7 +2,7 @@
 // and recent results (where a risky "success at a cost" gets its cost picked).
 
 import { useState } from 'react';
-import { ATTRIBUTE_KEYS, ATTRIBUTES, COST_LIBRARY, SKILLS, SKILL_KEYS } from '@ur/shared/content';
+import { ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, COST_LIBRARY, SKILLS, SKILL_KEYS } from '@ur/shared/content';
 import { DC_SCALE } from '@ur/shared/rules';
 import type { ActionSubmission, DmView, RollResult } from '@ur/shared/types';
 import { Button, OutcomeTag, Panel, signed } from '../ui/kit.tsx';
@@ -79,7 +79,7 @@ function ActionCard({ a, view }: { a: ActionSubmission; view: DmView }) {
   return (
     <li className={`rounded border p-2.5 ${a.secret ? 'border-indigo/70' : 'border-gold-dim/50'}`}>
       <p className="text-sm">
-        <span className="font-serif text-gold">{who?.name ?? '?'}</span> · <span className="label">{a.kind}</span>
+        <span className="font-serif text-gold">{who?.name ?? '?'}</span> · <span className="label">{actionLabel(a.kind, who?.classKey)}</span>
         {a.secret && <span className="ml-1 text-xs text-indigo">secret</span>}
         {target && <span className="text-xs text-parchment-dim"> → {target.name}</span>}
       </p>
@@ -113,6 +113,15 @@ function ActionCard({ a, view }: { a: ActionSubmission; view: DmView }) {
 }
 
 /** A sensible default check for a standard action (the DM can change it). */
+/** "ability:mend" reads as "Mend"; "freeform" as "Free action"; others as they are. */
+function actionLabel(kind: string, classKey?: string) {
+  if (kind.startsWith('ability:')) {
+    const key = kind.slice(8);
+    return CLASSES[classKey ?? '']?.abilities.find((x) => x.key === key)?.name ?? key;
+  }
+  return kind === 'freeform' ? 'Free action' : kind;
+}
+
 function guessCheck(kind: string): string {
   const map: Record<string, string> = {
     Persuade: 'skill:persuasion',
