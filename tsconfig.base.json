@@ -1,0 +1,20 @@
+{
+  // Settings every workspace shares. Each workspace's tsconfig.json extends this.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    // The server runs TypeScript directly in Node (no build step), and Node can
+    // only strip types, not transform code. These two settings keep us to the
+    // TypeScript features Node can run as-is.
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true
+  }
+}

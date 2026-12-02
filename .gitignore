@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.cache/
+*.tsbuildinfo
+
+# Secrets and local settings never go into git.
+.env
+.env.*
+!.env.example
+
+# The SQLite database lives on the laptop only.
+server/data/*
+!server/data/.gitkeep
+
+.DS_Store
+Thumbs.db

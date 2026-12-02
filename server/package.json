@@ -1,0 +1,19 @@
+{
+  "name": "@ur/server",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The game server: holds the true game state and serves the DM console and player app.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../.env src/index.ts"
+  },
+  "dependencies": {
+    "@ur/shared": "*",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "vite": "^8.4.1"
+  }
+}

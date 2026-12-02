@@ -1,0 +1,12 @@
+{
+  "name": "@ur/shared",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Rules, content and message types used by both the server and the client.",
+  "type": "module",
+  "exports": {
+    "./rules": "./rules/index.ts",
+    "./content": "./content/index.ts",
+    "./types": "./types/index.ts"
+  }
+}

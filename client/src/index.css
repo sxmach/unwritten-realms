@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+/*
+  Starter palette from the GDD's visual direction (Decision 53): aged parchment,
+  charcoal, muted gold, restrained vermilion; dark mode by default.
+  These become Tailwind classes such as `bg-charcoal`, `text-parchment`, `border-gold`.
+  The full manuscript theme (fonts, borders, ornament) comes in Step 23.
+*/
+@theme {
+  --color-charcoal: #1c1915;
+  --color-charcoal-raised: #2a2620;
+  --color-parchment: #e8dcc0;
+  --color-parchment-dim: #b5a98f;
+  --color-gold: #c2a25a;
+  --color-vermilion: #c2452d;
+
+  --font-serif: 'Noto Serif Devanagari', 'Tiro Devanagari Hindi', Georgia, serif;
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body {
+  @apply bg-charcoal text-parchment font-sans;
+}
