@@ -1,6 +1,7 @@
 // The game server. One process, one port, serving:
-//   /api/...   the server's own endpoints (more arrive with Socket.IO in Step 2)
-//   /dm        the DM console (laptop)
+//   /api/...     the server's own endpoints
+//   /socket.io   live two-way connections (see realtime.ts)
+//   /dm          the DM console (laptop)
 //   /play      the player app (phone)
 //
 // During development, Vite runs *inside* this server as middleware, so the DM
@@ -13,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import type { HealthResponse } from '@ur/shared/types';
+import { attachRealtime } from './realtime.ts';
 
 // Configuration comes from the environment (.env), never hard-coded paths.
 const port = Number(process.env.PORT ?? 3000);
@@ -27,6 +29,10 @@ app.get('/api/health', (_req, res) => {
   const body: HealthResponse = { ok: true, serverTime: new Date().toISOString() };
   res.json(body);
 });
+
+// The counter lives in memory for now, so it resets when the server restarts.
+// Step 3 stores it in the database.
+attachRealtime(httpServer);
 
 // Vite turns the React/TypeScript client code into something the browser can
 // run, and reloads the page when files change. `hmr.server` lets its live-reload

@@ -8,5 +8,8 @@
     "./rules": "./rules/index.ts",
     "./content": "./content/index.ts",
     "./types": "./types/index.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

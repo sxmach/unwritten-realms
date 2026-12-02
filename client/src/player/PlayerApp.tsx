@@ -1,4 +1,5 @@
 import { ServerStatus } from '../ui/ServerStatus.tsx';
+import { SharedCounter } from '../ui/SharedCounter.tsx';
 import { Title } from '../ui/Title.tsx';
 
 /**
@@ -15,6 +16,7 @@ export function PlayerApp() {
         <p className="max-w-xs text-center text-parchment-dim">
           Your character sheet will appear here once you join a session.
         </p>
+        <SharedCounter />
         <ServerStatus />
       </main>
       <nav

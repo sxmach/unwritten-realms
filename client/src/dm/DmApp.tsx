@@ -1,4 +1,5 @@
 import { ServerStatus } from '../ui/ServerStatus.tsx';
+import { SharedCounter } from '../ui/SharedCounter.tsx';
 import { Title } from '../ui/Title.tsx';
 
 /**
@@ -13,6 +14,9 @@ export function DmApp() {
       <div className="flex items-start justify-between gap-6">
         <Title subtitle="DM console" />
         <ServerStatus />
+      </div>
+      <div className="mt-10 flex justify-center">
+        <SharedCounter />
       </div>
       <section className="mt-10 grid grid-cols-3 gap-4" aria-label="Console panels (placeholders)">
         {panels.map((name) => (
