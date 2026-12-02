@@ -166,7 +166,7 @@ export function TablePanel({ view }: { view: DmView }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Panel title="Action queue" right={pending.length > 0 && <span className="rounded-full bg-vermilion px-2 text-sm">{pending.length}</span>}>
+      <Panel tour="actions" title="Action queue" right={pending.length > 0 && <span className="rounded-full bg-vermilion px-2 text-sm">{pending.length}</span>}>
         <ul className="flex flex-col gap-2">
           {pending.map((a) => (
             <ActionCard key={a.id} a={a} view={view} />
@@ -175,7 +175,7 @@ export function TablePanel({ view }: { view: DmView }) {
         </ul>
       </Panel>
 
-      <Panel title="Ask for a roll">
+      <Panel tour="ask" title="Ask for a roll">
         <div className="mb-2 flex flex-wrap gap-1">
           <Button small tone={who.length === 0 ? 'gold' : 'ghost'} onClick={() => setWho([])}>
             Everyone
@@ -218,7 +218,7 @@ export function TablePanel({ view }: { view: DmView }) {
         )}
       </Panel>
 
-      <Panel title="Recent rolls">
+      <Panel tour="rolls" title="Recent rolls">
         <ul className="flex flex-col gap-2 text-sm">
           {recent.map((r) => (
             <li key={r.id} className="border-b border-gold-dim/20 pb-1.5">

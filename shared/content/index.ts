@@ -13,3 +13,4 @@ export * from './origins.ts';
 export * from './classes.ts';
 export * from './items.ts';
 export * from './world.ts';
+export * from './guide.ts';

@@ -205,7 +205,7 @@ export function PartyPanel({ view }: { view: DmView }) {
   const [why, setWhy] = useState('');
 
   return (
-    <Panel title="Party">
+    <Panel tour="party" title="Party">
       <ul className="flex flex-col gap-2">
         {chars.map((c) => (
           <CharacterCard key={c.id} c={c} />

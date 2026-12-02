@@ -2,10 +2,11 @@
 // tap away in the bottom bar (GDD "Player interface").
 
 import { useEffect, useState } from 'react';
-import { CLASSES } from '@ur/shared/content';
+import { CLASSES, PLAYER_TOUR } from '@ur/shared/content';
 import { formatDate } from '@ur/shared/rules';
 import type { PlayerView } from '@ur/shared/types';
 import { DiceReveal } from '../ui/DiceReveal.tsx';
+import { RulesIntro, Tour, useGuide } from '../ui/Guide.tsx';
 import { Button, ConnectionDot, Field, Panel, Sheet, Toasts } from '../ui/kit.tsx';
 import { MapView } from '../ui/MapView.tsx';
 import { forgetToken, send, useStore } from '../ui/socket.ts';
@@ -167,6 +168,7 @@ export function PlayerApp() {
   const [tab, setTab] = useState<Tab>('sheet');
   const [pin, setPin] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
+  const guide = useGuide('player');
 
   // Jump to the Act tab when a fight starts.
   const fighting = !!view?.combat.active;
@@ -213,12 +215,25 @@ export function PlayerApp() {
       ) : (
         <>
           <RollPrompt view={view} />
-          <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-gold-dim/30 bg-charcoal/95 px-4 py-2 backdrop-blur">
+          <header data-tour="header" className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-gold-dim/30 bg-charcoal/95 px-4 py-2 backdrop-blur">
             <div className="min-w-0">
               <p className="truncate font-serif text-gold">{view.scene.title || view.campaignName}</p>
               <p className="truncate text-[11px] text-parchment-faint">{formatDate(view.gameMinutes)}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <Button
+                small
+                tone="quiet"
+                aria-label="How to play"
+                title="The rules and a tour of the app"
+                onClick={() => {
+                  setTab('sheet');
+                  guide.replayRules();
+                  guide.replayTour();
+                }}
+              >
+                ?
+              </Button>
               <ConnectionDot />
               <PauseButton view={view} />
             </div>
@@ -230,7 +245,7 @@ export function PlayerApp() {
             <p className="border-b border-gold-dim/20 px-4 py-2 font-serif text-sm italic text-parchment-dim">{view.scene.narration}</p>
           )}
 
-          <main className="mx-auto w-full max-w-xl flex-1 p-3 pb-28">
+          <main data-tour="main" className="mx-auto w-full max-w-xl flex-1 p-3 pb-28">
             <HumanReroll view={view} />
             {tab === 'sheet' && c && <SheetTab c={c} />}
             {tab === 'act' && c && <ActTab view={view} />}
@@ -276,6 +291,7 @@ export function PlayerApp() {
               return (
                 <button
                   key={t.key}
+                  data-tour={`tab-${t.key}`}
                   type="button"
                   onClick={() => setTab(t.key)}
                   aria-current={tab === t.key ? 'page' : undefined}
@@ -292,6 +308,10 @@ export function PlayerApp() {
           </nav>
         </>
       )}
+
+      {/* First visit: the rules before anything else, then a tour once the character sheet is up. */}
+      {!guide.rulesDone && <RulesIntro role="player" onDone={guide.finishRules} />}
+      {guide.rulesDone && !guide.tourDone && !needsCharacter && !making && !pin && <Tour steps={PLAYER_TOUR} onDone={guide.finishTour} />}
     </div>
   );
 }

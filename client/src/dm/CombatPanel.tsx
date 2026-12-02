@@ -20,7 +20,7 @@ export function CombatPanel({ view }: { view: DmView }) {
 
   if (!combat.active) {
     return (
-      <Panel title="Combat">
+      <Panel tour="combat" title="Combat">
         <p className="mb-3 text-sm text-parchment-dim">Narrative mode. Starting a fight puts every character on the grid and switches everyone to tactical mode.</p>
         <Button className="w-full" tone="danger" onClick={() => void send('combat:start', {}).then((r) => check(r))}>
           ⚔ Start a fight
@@ -44,7 +44,7 @@ export function CombatPanel({ view }: { view: DmView }) {
   };
 
   return (
-    <Panel title={`Combat · round ${combat.round || 'setup'}`} right={<Button small tone="quiet" onClick={() => { if (confirm('End the fight?')) void send('combat:end', {}).then((r) => check(r)); }}>End fight</Button>}>
+    <Panel tour="combat" title={`Combat · round ${combat.round || 'setup'}`} right={<Button small tone="quiet" onClick={() => { if (confirm('End the fight?')) void send('combat:end', {}).then((r) => check(r)); }}>End fight</Button>}>
       <TurnOrder combat={combat} />
       <div className="my-3">
         <CombatGrid

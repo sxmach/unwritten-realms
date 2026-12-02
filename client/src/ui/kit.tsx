@@ -29,9 +29,22 @@ export function Button({
   );
 }
 
-export function Panel({ title, right, children, className = '' }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({
+  title,
+  right,
+  children,
+  className = '',
+  tour,
+}: {
+  title?: ReactNode;
+  right?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  /** Lets the guided tour point at this panel (see ui/Guide.tsx). */
+  tour?: string;
+}) {
   return (
-    <section className={`panel p-4 ${className}`}>
+    <section className={`panel p-4 ${className}`} data-tour={tour}>
       {(title || right) && (
         <header className="mb-3 flex items-center justify-between gap-2">
           {title && <h2 className="title text-lg">{title}</h2>}

@@ -2,9 +2,11 @@
 // (actions, rolls, combat) and the world (scene, map, story, log).
 
 import { useState } from 'react';
+import { DM_TOUR } from '@ur/shared/content';
 import { formatDate } from '@ur/shared/rules';
 import type { DmView } from '@ur/shared/types';
 import { DiceReveal } from '../ui/DiceReveal.tsx';
+import { RulesIntro, Tour, useGuide } from '../ui/Guide.tsx';
 import { Button, ConnectionDot, Panel, Toasts } from '../ui/kit.tsx';
 import { LogList } from '../ui/LogList.tsx';
 import { forgetToken, saveToken, send, useStore } from '../ui/socket.ts';
@@ -44,9 +46,9 @@ function Login() {
   );
 }
 
-function Header({ view }: { view: DmView }) {
+function Header({ view, onRules, onTour }: { view: DmView; onRules: () => void; onTour: () => void }) {
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-gold-dim/40 bg-charcoal/95 px-5 py-2 backdrop-blur">
+    <header data-tour="header" className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-gold-dim/40 bg-charcoal/95 px-5 py-2 backdrop-blur">
       <div className="flex items-baseline gap-3">
         <span className="font-serif text-xl text-gold" lang="hi">
           अनलिखे लोक
@@ -61,6 +63,12 @@ function Header({ view }: { view: DmView }) {
             ❚❚ A player paused the game · resume
           </Button>
         )}
+        <Button small tone="ghost" onClick={onRules} title="Read the rules again">
+          Rules
+        </Button>
+        <Button small tone="ghost" onClick={onTour} title="What does each section do?">
+          Guide
+        </Button>
         <ConnectionDot />
         <Button
           small
@@ -80,6 +88,7 @@ function Header({ view }: { view: DmView }) {
 export function DmApp() {
   const { view: anyView, ready } = useStore();
   const view = anyView?.role === 'dm' ? anyView : null;
+  const guide = useGuide('dm');
 
   if (!ready) return <p className="p-6 text-center text-parchment-dim">Connecting…</p>;
   if (!view) {
@@ -95,7 +104,7 @@ export function DmApp() {
     <div className="min-h-dvh">
       <Toasts />
       <DiceReveal results={view.rollResults} />
-      <Header view={view} />
+      <Header view={view} onRules={guide.replayRules} onTour={guide.replayTour} />
       <main className="grid gap-4 p-4 lg:grid-cols-[20rem_minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-4">
           <SessionPanel view={view} />
@@ -107,7 +116,7 @@ export function DmApp() {
         </div>
         <div className="flex flex-col gap-4">
           <ScenePanel view={view} />
-          <Panel title="Log">
+          <Panel tour="log" title="Log">
             <LogList log={view.log} showVisibility className="max-h-[28rem]" />
           </Panel>
           <MapPanel view={view} />
@@ -115,6 +124,9 @@ export function DmApp() {
           <CharterPanel view={view} />
         </div>
       </main>
+      {/* First visit: the rules cover the screen, then a tour of each section. */}
+      {!guide.rulesDone && <RulesIntro role="dm" onDone={guide.finishRules} />}
+      {guide.rulesDone && !guide.tourDone && <Tour steps={DM_TOUR} onDone={guide.finishTour} />}
     </div>
   );
 }

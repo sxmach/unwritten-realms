@@ -24,7 +24,7 @@ export function ScenePanel({ view }: { view: DmView }) {
   }, [view.scene.title, view.scene.narration, view.scene.dmNotes]);
 
   return (
-    <Panel title="Scene" right={<span className="text-xs text-parchment-dim">{formatDate(view.gameMinutes)}</span>}>
+    <Panel tour="scene" title="Scene" right={<span className="text-xs text-parchment-dim">{formatDate(view.gameMinutes)}</span>}>
       <div className="flex flex-col gap-2">
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Scene title (players see it)" />
         <textarea value={narration} onChange={(e) => setNarration(e.target.value)} rows={2} placeholder="What the players see and hear (shown on every phone)" />
@@ -82,7 +82,7 @@ export function MapPanel({ view }: { view: DmView }) {
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   return (
-    <Panel title="Map">
+    <Panel tour="map" title="Map">
       <MapView places={view.places} dm onPlace={(p) => void send('place:reveal', { placeId: p.id, revealed: !p.revealed }).then((r) => check(r, p.revealed ? `${p.name} hidden.` : `${p.name} revealed.`))} />
       <p className="mt-1 text-xs text-parchment-faint">Click a place to reveal it to the players (or hide it again). Faded places are hidden.</p>
       <details className="mt-2 text-sm">
@@ -120,7 +120,7 @@ export function StoryPanel({ view }: { view: DmView }) {
   const pcs = view.characters.filter((c) => c.ownerPlayerId);
 
   return (
-    <Panel title="Quests and favours">
+    <Panel tour="story" title="Quests and favours">
       <ul className="mb-2 flex flex-col gap-1 text-sm">
         {view.quests.map((q) => (
           <li key={q.id}>
@@ -206,7 +206,7 @@ export function CharterPanel({ view }: { view: DmView }) {
   const players = view.players.filter((p) => !p.kicked && !p.isBot);
 
   return (
-    <Panel title="Table charter" right={ch.confirmed ? <span className="text-xs text-jade">Confirmed</span> : <span className="text-xs text-vermilion">Not confirmed</span>}>
+    <Panel tour="charter" title="Table charter" right={ch.confirmed ? <span className="text-xs text-jade">Confirmed</span> : <span className="text-xs text-vermilion">Not confirmed</span>}>
       <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
         <span className="label">PvP</span>
         <select value={ch.pvp} onChange={(e) => save({ pvp: e.target.value as typeof ch.pvp })} className="py-1">
