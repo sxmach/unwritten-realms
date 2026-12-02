@@ -514,7 +514,8 @@ export const playHandlers: HandlerMap = {
   narrate: (tx, { text, secretTo }) => {
     if (secretTo.length === 0) return tx.log(text, { kind: 'public' }, 'narration');
     for (const id of secretTo) if (!tx.s.players[id]) fail('No such player.');
-    tx.log(`(Private) ${text}`, { kind: 'players', playerIds: secretTo }, 'narration');
+    // No "(Private)" in the text: the log shows a Private badge from the visibility.
+    tx.log(text, { kind: 'players', playerIds: secretTo }, 'narration');
   },
 
   'quest:add': (tx, { title, text }) => {

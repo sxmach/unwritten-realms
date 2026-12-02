@@ -49,15 +49,15 @@ function Login() {
 function Header({ view, onRules, onTour }: { view: DmView; onRules: () => void; onTour: () => void }) {
   return (
     <header data-tour="header" className="bar-top sticky top-0 z-30 flex items-center justify-between gap-4 px-5 py-2">
-      <div className="flex items-baseline gap-3">
-        <span className="font-serif text-xl text-gold" lang="hi">
+      <div className="flex min-w-0 items-baseline gap-3">
+        <span className="shrink-0 whitespace-nowrap font-serif text-xl text-gold" lang="hi">
           अनलिखे लोक
         </span>
-        <span className="font-serif">{view.campaignName}</span>
-        <span className="text-sm text-parchment-dim">{formatDate(view.gameMinutes)}</span>
-        {view.combat.active && <span className="rounded bg-vermilion/30 px-2 text-sm">Combat · round {view.combat.round || 'setup'}</span>}
+        <span className="shrink-0 whitespace-nowrap font-serif">{view.campaignName}</span>
+        <span className="min-w-0 truncate text-sm text-parchment-dim">{formatDate(view.gameMinutes)}</span>
+        {view.combat.active && <span className="shrink-0 whitespace-nowrap rounded bg-vermilion/30 px-2 text-sm">Combat · round {view.combat.round || 'setup'}</span>}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
         {view.pausedAt && (
           <Button small tone="danger" onClick={() => void send('pause:clear', {}).then((r) => check(r))}>
             ❚❚ A player paused the game · resume

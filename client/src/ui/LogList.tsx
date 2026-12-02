@@ -30,12 +30,14 @@ export function LogList({ log, showVisibility, className = 'max-h-96' }: { log: 
             <li key={e.id}>
               {header && <p className="label mt-2 mb-1">{day}</p>}
               <p className={KIND_STYLE[e.kind]}>
-                {showVisibility && e.visibility.kind !== 'public' && (
-                  <span className="mr-1 rounded bg-indigo/30 px-1 text-[10px] uppercase text-indigo">
-                    {e.visibility.kind === 'dm' ? 'DM only' : 'private'}
+                {/* Players see "Private" on things only some of them were told; the DM also sees "DM only". */}
+                {e.visibility.kind !== 'public' && (showVisibility || e.visibility.kind !== 'dm') && (
+                  <span className="mr-1.5 rounded-sm bg-indigo/25 px-1.5 py-px font-sans text-[11px] not-italic text-indigo">
+                    {e.visibility.kind === 'dm' ? 'DM only' : 'Private'}
                   </span>
                 )}
-                {e.text}
+                {/* Older saves wrote "(Private)" into the text itself. */}
+                {e.text.replace(/^\(Private\) /, '')}
               </p>
             </li>
           );

@@ -296,8 +296,14 @@ export function CreateCharacter({ view, onCancel, onCreated }: { view: PlayerVie
       {step === 5 && cls && org && (
         <Panel title="Your kit">
           <ul className="list-inside list-disc text-parchment-dim">
-            {[...cls.kit, org.itemId].map((k, i) => (
-              <li key={`${k}-${i}`}>{ITEMS[k]?.name ?? k}</li>
+            {/* Class kit and origin item can overlap (a Vaidya healer gets two healer's kits), so count them. */}
+            {Object.entries(
+              [...cls.kit, org.itemId].reduce<Record<string, number>>((n, k) => ({ ...n, [k]: (n[k] ?? 0) + 1 }), {}),
+            ).map(([k, count]) => (
+              <li key={k}>
+                {ITEMS[k]?.name ?? k}
+                {count > 1 && ` ×${count}`}
+              </li>
             ))}
             <li>10 silver</li>
           </ul>
