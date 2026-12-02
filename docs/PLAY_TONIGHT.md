@@ -2,7 +2,12 @@
 
 ## 1. Start the game (on the laptop)
 
-Open a terminal in the project folder and run:
+Double-click **`Play.bat`** in the project folder. It opens its own window and
+starts the game. Keep that window open while you play: closing it (or the laptop
+going to sleep) stops the game. The game does not depend on Claude, so closing
+Claude is fine.
+
+Or open a terminal in the project folder and run:
 
 ```
 npm run play
