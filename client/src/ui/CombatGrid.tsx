@@ -28,7 +28,7 @@ export function CombatGrid({ combat, pcHp, highlight, targetable, selectedId, mi
     <div className="overflow-x-auto rounded border border-gold-dim/40 bg-ink/70">
       <svg
         viewBox={`0 0 ${width * CELL} ${height * CELL}`}
-        className="block w-full min-w-[480px] touch-manipulation select-none"
+        className="block w-full touch-manipulation select-none"
         role="grid"
         aria-label="Combat grid"
       >

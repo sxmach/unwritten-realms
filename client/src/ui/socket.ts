@@ -58,6 +58,13 @@ socket.on('connect', async () => {
   const token = localStorage.getItem(identity === 'dm' ? DM_TOKEN : PLAYER_TOKEN);
   if (token) {
     const reply = await send(identity === 'dm' ? 'dm:resume' : 'player:resume', { token });
+    // Forget the token only when the server itself refused it. A dropped or slow
+    // connection must never cost a player their seat (CLAUDE.md: reconnect safely).
+    if (!reply.ok && NETWORK_ERRORS.has(reply.error)) {
+      // Keep showing "Connecting…" and try again shortly with a fresh connection.
+      setTimeout(() => socket.disconnect().connect(), 2000);
+      return;
+    }
     if (!reply.ok) localStorage.removeItem(identity === 'dm' ? DM_TOKEN : PLAYER_TOKEN);
   }
   update({ ready: true });
@@ -77,14 +84,19 @@ export function forgetToken(kind: Identity) {
   localStorage.removeItem(kind === 'dm' ? DM_TOKEN : PLAYER_TOKEN);
 }
 
+const OFFLINE = 'Not connected to the game. Reconnecting…';
+const TIMED_OUT = 'The server did not answer in time. Try again.';
+const NETWORK_ERRORS = new Set([OFFLINE, TIMED_OUT]);
+
 /** Send a command and wait for the server's answer (or a timeout). */
 export async function send<K extends CommandName>(name: K, payload: CommandInput<K>): Promise<CommandReply> {
-  if (!socket.connected) return { ok: false, error: 'Not connected to the game. Reconnecting…' };
+  if (!socket.connected) return { ok: false, error: OFFLINE };
   try {
-    const emit = socket.timeout(10000).emitWithAck as unknown as (ev: string, p: unknown) => Promise<CommandReply>;
-    return await emit(name, payload);
+    // Socket.IO's types can't follow a generic event name, hence the cast.
+    const timed = socket.timeout(10000) as unknown as { emitWithAck: (ev: string, p: unknown) => Promise<CommandReply> };
+    return await timed.emitWithAck(name, payload);
   } catch {
-    return { ok: false, error: 'The server did not answer in time. Try again.' };
+    return { ok: false, error: TIMED_OUT };
   }
 }
 

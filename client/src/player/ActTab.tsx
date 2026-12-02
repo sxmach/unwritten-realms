@@ -75,7 +75,7 @@ function CombatPanel({ view }: { view: PlayerView }) {
           </p>
           <label className="flex items-center gap-2 text-sm">
             <span className="label">Weapon</span>
-            <select value={weapon.lineId ?? ''} onChange={(e) => setWeaponId(e.target.value || null)} className="flex-1 py-1">
+            <select value={weapon.lineId ?? ''} onChange={(e) => setWeaponId(e.target.value || null)} className="min-w-0 flex-1 py-1">
               {weapons.map((w) => (
                 <option key={w.lineId ?? 'unarmed'} value={w.lineId ?? ''}>
                   {w.name} (+{w.attackBonus}, {w.damage.count}d{w.damage.sides}

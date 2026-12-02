@@ -84,8 +84,8 @@ function HumanReroll({ view }: { view: PlayerView }) {
   if (last.mode !== 'routine' && last.mode !== 'risky') return null;
   if (Date.now() - last.at > 60_000) return null;
   return (
-    <div className="fixed inset-x-0 bottom-20 z-20 flex justify-center px-4">
-      <Button small tone="ghost" className="bg-charcoal" onClick={() => void send('roll:humanReroll', { resultId: last.id }).then((r) => check(r))}>
+    <div className="mb-3 flex justify-center">
+      <Button small tone="ghost" onClick={() => void send('roll:humanReroll', { resultId: last.id }).then((r) => check(r))}>
         Human: reroll that failed {last.label} (once per long rest)
       </Button>
     </div>
@@ -98,7 +98,7 @@ function ChooseCharacter({ view, onCreated }: { view: PlayerView; onCreated: (pi
   const [pin, setPin] = useState('');
   if (mode === 'create') return <CreateCharacter view={view} onCreated={onCreated} onCancel={() => setMode('choose')} />;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-5">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 p-5">
       <p className="text-center text-parchment-dim">Welcome, {view.me.name}.</p>
       {view.myCharacter && (view.myCharacter.status === 'dead' || view.myCharacter.status === 'consumed') && (
         <p className="rounded border border-vermilion/60 p-3 text-sm">
@@ -213,7 +213,6 @@ export function PlayerApp() {
       ) : (
         <>
           <RollPrompt view={view} />
-          <HumanReroll view={view} />
           <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-gold-dim/30 bg-charcoal/95 px-4 py-2 backdrop-blur">
             <div className="min-w-0">
               <p className="truncate font-serif text-gold">{view.scene.title || view.campaignName}</p>
@@ -232,6 +231,7 @@ export function PlayerApp() {
           )}
 
           <main className="mx-auto w-full max-w-xl flex-1 p-3 pb-28">
+            <HumanReroll view={view} />
             {tab === 'sheet' && c && <SheetTab c={c} />}
             {tab === 'act' && c && <ActTab view={view} />}
             {tab === 'bag' && c && <BagTab c={c} />}
