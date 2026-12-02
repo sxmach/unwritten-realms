@@ -15,11 +15,13 @@
   --color-charcoal-high: #2c2219;
   --color-parchment: #e8d8b6; /* ash-pale palm leaf */
   --color-parchment-dim: #bba886;
-  --color-parchment-faint: #8a7a62;
+  --color-parchment-faint: #9e8d72; /* lifted to 4.8:1 on raised panels (step 23 contrast check) */
   --color-gold: #d2a253; /* polished bronze */
   --color-gold-dim: #7a5226; /* tarnished bronze */
   --color-vermilion: #c4482b; /* sindoor red */
   --color-vermilion-dim: #6e2a17; /* rust */
+  --color-vermilion-text: #e06a48; /* sindoor, lightened so small red text stays readable */
+  --color-ember: #d08c42; /* "success at a cost": between bronze and sindoor */
   --color-jade: #5e9c86; /* verdigris */
   --color-indigo: #7a8cc0;
 

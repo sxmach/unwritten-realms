@@ -106,10 +106,10 @@ export function signed(n: number) {
 const OUTCOME_TONE: Record<Outcome, string> = {
   exceptional: 'text-gold',
   success: 'text-jade',
-  cost: 'text-gold-dim',
-  consequence: 'text-vermilion',
-  failure: 'text-vermilion',
-  mishap: 'text-vermilion',
+  cost: 'text-ember',
+  consequence: 'text-vermilion-text',
+  failure: 'text-vermilion-text',
+  mishap: 'text-vermilion-text',
 };
 
 export function OutcomeTag({ outcome }: { outcome: Outcome | null }) {

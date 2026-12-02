@@ -48,10 +48,10 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
           <span className="flex items-center gap-1">
             Exh <Pips value={c.exhaustion} max={6} label="Exhaustion" />
           </span>
-          {c.corruption > 0 && <span className="text-vermilion">Corruption {c.corruption}</span>}
+          {c.corruption > 0 && <span className="text-vermilion-text">Corruption {c.corruption}</span>}
           {c.injuries.length > 0 && <span className="text-gold">{c.injuries.length} injur{c.injuries.length > 1 ? 'ies' : 'y'}</span>}
-          {c.status !== 'active' && <span className="font-semibold text-vermilion uppercase">{c.status}</span>}
-          {d.burdened && <span className="text-vermilion">Burdened</span>}
+          {c.status !== 'active' && <span className="font-semibold text-vermilion-text uppercase">{c.status}</span>}
+          {d.burdened && <span className="text-vermilion-text">Burdened</span>}
         </div>
       </button>
 
@@ -93,7 +93,7 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
               {c.injuries.map((i) => (
                 <li key={i.id} className="flex items-center justify-between gap-2">
                   <span>
-                    <span className={i.severity === 'minor' ? 'text-gold' : 'text-vermilion'}>{i.severity}</span> {i.text}
+                    <span className={i.severity === 'minor' ? 'text-gold' : 'text-vermilion-text'}>{i.severity}</span> {i.text}
                   </span>
                   <Button small tone="quiet" onClick={() => void send('character:healInjury', { characterId: c.id, injuryId: i.id }).then((r) => check(r))}>
                     Heal

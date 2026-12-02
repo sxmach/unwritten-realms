@@ -27,7 +27,7 @@ export function SessionPanel({ view }: { view: DmView }) {
           )}
           <p className="font-sans text-3xl font-bold tracking-[0.25em] text-gold">{s.code}</p>
           <p className="break-all text-center text-xs text-parchment-faint">{view.joinUrl}</p>
-          {view.joinUrl.includes('localhost') && <p className="text-center text-xs text-vermilion">Phones can't open localhost. Start with npm run play for a public link.</p>}
+          {view.joinUrl.includes('localhost') && <p className="text-center text-xs text-vermilion-text">Phones can't open localhost. Start with npm run play for a public link.</p>}
           <div className="mt-1 flex flex-wrap justify-center gap-2">
             <Button small tone="ghost" onClick={() => void send('session:lock', { locked: !s.locked }).then((r) => check(r))}>
               {s.locked ? 'Unlock joins' : 'Lock joins'}

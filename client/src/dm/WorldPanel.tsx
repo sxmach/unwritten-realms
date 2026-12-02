@@ -206,7 +206,7 @@ export function CharterPanel({ view }: { view: DmView }) {
   const players = view.players.filter((p) => !p.kicked && !p.isBot);
 
   return (
-    <Panel tour="charter" title="Table charter" right={ch.confirmed ? <span className="text-xs text-jade">Confirmed</span> : <span className="text-xs text-vermilion">Not confirmed</span>}>
+    <Panel tour="charter" title="Table charter" right={ch.confirmed ? <span className="text-xs text-jade">Confirmed</span> : <span className="text-xs text-vermilion-text">Not confirmed</span>}>
       <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
         <span className="label">PvP</span>
         <select value={ch.pvp} onChange={(e) => save({ pvp: e.target.value as typeof ch.pvp })} className="py-1">

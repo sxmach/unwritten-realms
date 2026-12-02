@@ -10,9 +10,9 @@ export function BagTab({ c }: { c: CharacterSheet }) {
   const d = deriveSheet(c);
   return (
     <div className="flex flex-col gap-6">
-      <Panel title="Carrying" right={<span className={`text-sm tabular-nums ${d.burdened ? 'text-vermilion' : 'text-parchment-dim'}`}>{d.slotsUsed} / {d.slotsMax} slots</span>}>
+      <Panel title="Carrying" right={<span className={`text-sm tabular-nums ${d.burdened ? 'text-vermilion-text' : 'text-parchment-dim'}`}>{d.slotsUsed} / {d.slotsMax} slots</span>}>
         <Bar value={d.slotsMax - d.slotsUsed} max={d.slotsMax} />
-        {d.burdened && <p className="mt-2 text-sm text-vermilion">Burdened: speed halved, and 1 exhaustion per day of travel.</p>}
+        {d.burdened && <p className="mt-2 text-sm text-vermilion-text">Burdened: speed halved, and 1 exhaustion per day of travel.</p>}
         <ul className="mt-3 flex flex-col divide-y divide-gold-dim/20">
           {c.inventory.map((line) => {
             const item = itemFor(line);

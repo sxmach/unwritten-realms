@@ -238,6 +238,7 @@ export function PlayerApp() {
                 small
                 tone="quiet"
                 aria-label="How to play"
+                className="min-w-9"
                 title="The rules and a tour of the app"
                 onClick={() => {
                   setTab('sheet');

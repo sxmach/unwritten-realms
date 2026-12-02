@@ -53,7 +53,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
               <span className="label">HP</span>
               <span className="tabular-nums">
                 {c.hp} / {d.hpMaxNow}
-                {d.hpMaxNow < c.hpMax && <span className="text-xs text-vermilion"> (halved)</span>}
+                {d.hpMaxNow < c.hpMax && <span className="text-xs text-vermilion-text"> (halved)</span>}
               </span>
             </div>
             <Bar value={c.hp} max={d.hpMaxNow} />
@@ -78,7 +78,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
             <span className="label">Corruption</span>
             <Pips value={c.corruption} max={10} tone="vermilion" label="Corruption" />
           </div>
-          {d.burdened && <p className="text-xs text-vermilion">Burdened: speed halved, 1 exhaustion per day of travel.</p>}
+          {d.burdened && <p className="text-xs text-vermilion-text">Burdened: speed halved, 1 exhaustion per day of travel.</p>}
         </div>
 
         {c.injuries.length > 0 && (
@@ -87,7 +87,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
             <ul className="flex flex-col gap-1 text-sm">
               {c.injuries.map((i) => (
                 <li key={i.id} className="flex gap-2">
-                  <span className={i.severity === 'minor' ? 'text-gold' : 'text-vermilion'}>{i.severity}</span>
+                  <span className={i.severity === 'minor' ? 'text-gold' : 'text-vermilion-text'}>{i.severity}</span>
                   {i.text}
                 </li>
               ))}

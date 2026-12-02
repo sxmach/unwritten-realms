@@ -143,7 +143,7 @@ export function CreateCharacter({ view, onCancel, onCreated }: { view: PlayerVie
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
-                {a.rare && <p className="mt-1 text-vermilion/90">Cost: {a.complication}</p>}
+                {a.rare && <p className="mt-1 text-vermilion-text">Cost: {a.complication}</p>}
               </Choice>
             );
           })}
@@ -253,7 +253,7 @@ export function CreateCharacter({ view, onCancel, onCreated }: { view: PlayerVie
               );
             })}
           </ul>
-          {method === 'pointBuy' && spent > POINT_BUY_BUDGET && <p className="mt-2 text-sm text-vermilion">Too many points spent.</p>}
+          {method === 'pointBuy' && spent > POINT_BUY_BUDGET && <p className="mt-2 text-sm text-vermilion-text">Too many points spent.</p>}
         </Panel>
       )}
 

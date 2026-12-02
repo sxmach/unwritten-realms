@@ -143,7 +143,7 @@ function CombatPanel({ view }: { view: PlayerView }) {
           </div>
         </div>
       )}
-      {myTurn && c.status === 'dying' && <p className="mt-2 text-sm text-vermilion">You are dying: roll your death save when asked.</p>}
+      {myTurn && c.status === 'dying' && <p className="mt-2 text-sm text-vermilion-text">You are dying: roll your death save when asked.</p>}
     </Panel>
   );
 }
@@ -233,7 +233,7 @@ export function ActTab({ view }: { view: PlayerView }) {
                     {a.secret && <span className="mr-1 text-indigo">(secret)</span>}
                     {a.text || a.kind}
                   </span>
-                  <span className={`shrink-0 text-xs ${a.status === 'rejected' ? 'text-vermilion' : a.status === 'resolved' ? 'text-jade' : 'text-gold'}`}>
+                  <span className={`shrink-0 text-xs ${a.status === 'rejected' ? 'text-vermilion-text' : a.status === 'resolved' ? 'text-jade' : 'text-gold'}`}>
                     {STATUS_LABEL[a.status]}
                   </span>
                 </div>
