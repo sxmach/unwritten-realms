@@ -1,44 +1,92 @@
 // The browser's single live connection to the game server.
-// Every screen shares this one connection. Socket.IO reconnects on its own
-// if the network drops, and the server re-sends the current state when it does.
+//
+// The server pushes this screen its own view of the game ("state:sync") after
+// every change; we keep the latest one in memory and React components read it.
+// Commands go the other way with `send(...)`, which waits for the server's reply.
+// After a reload or a dropped connection, we sign back in automatically with the
+// token saved in this browser (CLAUDE.md rule 9: reconnect safely).
 
 import { useSyncExternalStore } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import type { ClientToServerEvents, CounterState, ServerToClientEvents } from '@ur/shared/types';
+import type {
+  ClientToServerEvents,
+  CommandInput,
+  CommandName,
+  CommandReply,
+  DmView,
+  PlayerView,
+  ServerToClientEvents,
+  View,
+} from '@ur/shared/types';
 
-// The first type lists messages this browser *receives*, the second what it *sends*.
 export type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
-// No address given: connect to the same address the page came from. That keeps
-// working unchanged when the game is reached through the Cloudflare tunnel.
-export const socket: GameSocket = io();
+const DM_TOKEN = 'ur.dmToken';
+const PLAYER_TOKEN = 'ur.playerToken';
 
-// ---- Remembering what the server sent ---------------------------------------
-// The server sends the current state the instant a screen connects, which can
-// be before any React component has started listening. So we listen here, at
-// the moment the connection is created, and keep the latest values in memory.
-// Components then read from this memory, and are told when it changes.
+type Identity = 'dm' | 'player';
 
-let connected = socket.connected;
-let counter: CounterState | null = null;
-const listeners = new Set<() => void>();
-
-function notify() {
-  listeners.forEach((listener) => listener());
+interface Store {
+  connected: boolean;
+  view: View | null;
+  /** True once we've tried to sign back in after connecting (so screens don't flash the login). */
+  ready: boolean;
+  kicked: string | null;
 }
 
-socket.on('connect', () => {
-  connected = true;
-  notify();
+let store: Store = { connected: false, view: null, ready: false, kicked: null };
+const listeners = new Set<() => void>();
+let identity: Identity = 'player';
+
+function update(patch: Partial<Store>) {
+  store = { ...store, ...patch };
+  listeners.forEach((l) => l());
+}
+
+// No address given: connect to the address the page came from. That keeps
+// working unchanged through the Cloudflare tunnel.
+export const socket: GameSocket = io({ autoConnect: false });
+
+socket.on('state:sync', (view) => update({ view }));
+socket.on('session:kicked', ({ reason }) => {
+  localStorage.removeItem(PLAYER_TOKEN);
+  update({ kicked: reason, view: null });
 });
-socket.on('disconnect', () => {
-  connected = false;
-  notify();
+socket.on('disconnect', () => update({ connected: false }));
+socket.on('connect', async () => {
+  update({ connected: true });
+  const token = localStorage.getItem(identity === 'dm' ? DM_TOKEN : PLAYER_TOKEN);
+  if (token) {
+    const reply = await send(identity === 'dm' ? 'dm:resume' : 'player:resume', { token });
+    if (!reply.ok) localStorage.removeItem(identity === 'dm' ? DM_TOKEN : PLAYER_TOKEN);
+  }
+  update({ ready: true });
 });
-socket.on('counter:update', (state) => {
-  counter = state;
-  notify();
-});
+
+/** Call once at start-up: which kind of screen this is. */
+export function start(as: Identity) {
+  identity = as;
+  socket.connect();
+}
+
+export function saveToken(kind: Identity, token: string) {
+  localStorage.setItem(kind === 'dm' ? DM_TOKEN : PLAYER_TOKEN, token);
+}
+
+export function forgetToken(kind: Identity) {
+  localStorage.removeItem(kind === 'dm' ? DM_TOKEN : PLAYER_TOKEN);
+}
+
+/** Send a command and wait for the server's answer (or a timeout). */
+export async function send<K extends CommandName>(name: K, payload: CommandInput<K>): Promise<CommandReply> {
+  if (!socket.connected) return { ok: false, error: 'Not connected to the game. Reconnecting…' };
+  try {
+    const emit = socket.timeout(10000).emitWithAck as unknown as (ev: string, p: unknown) => Promise<CommandReply>;
+    return await emit(name, payload);
+  } catch {
+    return { ok: false, error: 'The server did not answer in time. Try again.' };
+  }
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -47,12 +95,20 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** True while the live connection is up; re-renders the component when it changes. */
-export function useConnected(): boolean {
-  return useSyncExternalStore(subscribe, () => connected);
+export function useStore(): Store {
+  return useSyncExternalStore(subscribe, () => store);
 }
 
-/** The shared test counter's latest value, or null before the server has sent one. */
-export function useCounter(): CounterState | null {
-  return useSyncExternalStore(subscribe, () => counter);
+export function useConnected(): boolean {
+  return useStore().connected;
+}
+
+export function useDmView(): DmView | null {
+  const v = useStore().view;
+  return v?.role === 'dm' ? v : null;
+}
+
+export function usePlayerView(): PlayerView | null {
+  const v = useStore().view;
+  return v?.role === 'player' ? v : null;
 }

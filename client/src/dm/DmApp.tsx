@@ -1,33 +1,120 @@
-import { ServerStatus } from '../ui/ServerStatus.tsx';
-import { SharedCounter } from '../ui/SharedCounter.tsx';
-import { Title } from '../ui/Title.tsx';
+// The DM console (laptop). Three columns: the table (session, party), the work
+// (actions, rolls, combat) and the world (scene, map, story, log).
 
-/**
- * DM console placeholder. Laptop-first layout: the real panels (scene, action
- * queue, party, map, world, lore) arrive in later build steps.
- */
+import { useState } from 'react';
+import { formatDate } from '@ur/shared/rules';
+import type { DmView } from '@ur/shared/types';
+import { DiceReveal } from '../ui/DiceReveal.tsx';
+import { Button, ConnectionDot, Panel, Toasts } from '../ui/kit.tsx';
+import { LogList } from '../ui/LogList.tsx';
+import { forgetToken, saveToken, send, useStore } from '../ui/socket.ts';
+import { check } from '../ui/toast.ts';
+import { Title } from '../ui/Title.tsx';
+import { CombatPanel } from './CombatPanel.tsx';
+import { PartyPanel } from './PartyPanel.tsx';
+import { SessionPanel } from './SessionPanel.tsx';
+import { TablePanel } from './TablePanel.tsx';
+import { CharterPanel, MapPanel, ScenePanel, StoryPanel } from './WorldPanel.tsx';
+
+function Login() {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-8 p-6">
+      <Title subtitle="DM console" />
+      <form
+        className="panel flex flex-col gap-3 p-5"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          const r = await send('dm:login', { password });
+          setBusy(false);
+          if (check(r) && r.ok && typeof r.data?.token === 'string') saveToken('dm', r.data.token);
+        }}
+      >
+        <label className="flex flex-col gap-1">
+          <span className="label">DM password</span>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus autoComplete="current-password" />
+        </label>
+        <Button type="submit" disabled={!password || busy}>
+          {busy ? 'Opening…' : 'Open the console'}
+        </Button>
+      </form>
+    </main>
+  );
+}
+
+function Header({ view }: { view: DmView }) {
+  return (
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-gold-dim/40 bg-charcoal/95 px-5 py-2 backdrop-blur">
+      <div className="flex items-baseline gap-3">
+        <span className="font-serif text-xl text-gold" lang="hi">
+          अनलिखे लोक
+        </span>
+        <span className="font-serif">{view.campaignName}</span>
+        <span className="text-sm text-parchment-dim">{formatDate(view.gameMinutes)}</span>
+        {view.combat.active && <span className="rounded bg-vermilion/30 px-2 text-sm">Combat · round {view.combat.round || 'setup'}</span>}
+      </div>
+      <div className="flex items-center gap-3">
+        {view.pausedAt && (
+          <Button small tone="danger" onClick={() => void send('pause:clear', {}).then((r) => check(r))}>
+            ❚❚ A player paused the game · resume
+          </Button>
+        )}
+        <ConnectionDot />
+        <Button
+          small
+          tone="quiet"
+          onClick={() => {
+            forgetToken('dm');
+            location.reload();
+          }}
+        >
+          Sign out
+        </Button>
+      </div>
+    </header>
+  );
+}
+
 export function DmApp() {
-  const panels = ['Scene', 'Action queue', 'Party', 'Map', 'World', 'Lore & journal'];
+  const { view: anyView, ready } = useStore();
+  const view = anyView?.role === 'dm' ? anyView : null;
+
+  if (!ready) return <p className="p-6 text-center text-parchment-dim">Connecting…</p>;
+  if (!view) {
+    return (
+      <>
+        <Toasts />
+        <Login />
+      </>
+    );
+  }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl p-8">
-      <div className="flex items-start justify-between gap-6">
-        <Title subtitle="DM console" />
-        <ServerStatus />
-      </div>
-      <div className="mt-10 flex justify-center">
-        <SharedCounter />
-      </div>
-      <section className="mt-10 grid grid-cols-3 gap-4" aria-label="Console panels (placeholders)">
-        {panels.map((name) => (
-          <div
-            key={name}
-            className="flex h-32 items-center justify-center rounded border border-dashed border-gold/40 bg-charcoal-raised text-parchment-dim"
-          >
-            {name}
-          </div>
-        ))}
-      </section>
-    </main>
+    <div className="min-h-dvh">
+      <Toasts />
+      <DiceReveal results={view.rollResults} />
+      <Header view={view} />
+      <main className="grid gap-4 p-4 lg:grid-cols-[20rem_minmax(0,1fr)_24rem]">
+        <div className="flex flex-col gap-4">
+          <SessionPanel view={view} />
+          <PartyPanel view={view} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <CombatPanel view={view} />
+          <TablePanel view={view} />
+        </div>
+        <div className="flex flex-col gap-4">
+          <ScenePanel view={view} />
+          <Panel title="Log">
+            <LogList log={view.log} showVisibility className="max-h-[28rem]" />
+          </Panel>
+          <MapPanel view={view} />
+          <StoryPanel view={view} />
+          <CharterPanel view={view} />
+        </div>
+      </main>
+    </div>
   );
 }

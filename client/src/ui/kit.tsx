@@ -1,0 +1,185 @@
+// Small building blocks used by both the DM console and the player app.
+
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { ATTRIBUTES, CLASSES, type AttributeKey } from '@ur/shared/content';
+import { OUTCOME_LABEL, type Outcome } from '@ur/shared/rules';
+import { useConnected } from './socket.ts';
+import { useToasts } from './toast.ts';
+
+type Tone = 'gold' | 'ghost' | 'danger' | 'quiet';
+
+export function Button({
+  tone = 'gold',
+  small,
+  className = '',
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; small?: boolean }) {
+  const tones: Record<Tone, string> = {
+    gold: 'border-gold bg-gold/15 text-parchment hover:bg-gold/25 active:bg-gold/35',
+    ghost: 'border-gold-dim/60 text-parchment-dim hover:bg-charcoal-high hover:text-parchment',
+    danger: 'border-vermilion/80 bg-vermilion/15 text-parchment hover:bg-vermilion/30',
+    quiet: 'border-transparent text-parchment-dim hover:text-parchment hover:bg-charcoal-high',
+  };
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={`${small ? 'min-h-8 px-2.5 text-sm' : 'min-h-11 px-4'} rounded border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${tones[tone]} ${className}`}
+    />
+  );
+}
+
+export function Panel({ title, right, children, className = '' }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`panel p-4 ${className}`}>
+      {(title || right) && (
+        <header className="mb-3 flex items-center justify-between gap-2">
+          {title && <h2 className="title text-lg">{title}</h2>}
+          {right}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** A track shown as pips (exhaustion 0–6, Corruption 0–10). */
+export function Pips({ value, max, tone = 'gold', label }: { value: number; max: number; tone?: 'gold' | 'vermilion' | 'indigo'; label: string }) {
+  const on = { gold: 'bg-gold border-gold', vermilion: 'bg-vermilion border-vermilion', indigo: 'bg-indigo border-indigo' }[tone];
+  return (
+    <div className="flex items-center gap-1" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
+      {Array.from({ length: max }, (_, i) => (
+        <span key={i} className={`h-3 w-3 rotate-45 border ${i < value ? on : 'border-parchment-faint/50'}`} />
+      ))}
+    </div>
+  );
+}
+
+export function Bar({ value, max, tone = 'jade' }: { value: number; max: number; tone?: 'jade' | 'indigo' | 'vermilion' }) {
+  const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+  const color = pct <= 25 ? 'bg-vermilion' : { jade: 'bg-jade', indigo: 'bg-indigo', vermilion: 'bg-vermilion' }[tone];
+  return (
+    <div className="h-2 w-full overflow-hidden rounded-full bg-ink/80">
+      <div className={`h-full ${color} transition-all duration-500`} style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/** A world term: Devanagari on top, English below (GDD Decision 54). */
+export function Term({ hi, en, className = '' }: { hi: string; en: string; className?: string }) {
+  return (
+    <span className={`inline-flex flex-col leading-tight ${className}`}>
+      <span className="font-serif text-gold" lang="hi">
+        {hi}
+      </span>
+      <span className="text-[11px] text-parchment-dim">{en}</span>
+    </span>
+  );
+}
+
+export function attrName(key: AttributeKey) {
+  return ATTRIBUTES[key].name;
+}
+
+export function className(key: string) {
+  return CLASSES[key]?.name ?? key;
+}
+
+export function signed(n: number) {
+  return n >= 0 ? `+${n}` : `${n}`;
+}
+
+const OUTCOME_TONE: Record<Outcome, string> = {
+  exceptional: 'text-gold',
+  success: 'text-jade',
+  cost: 'text-gold-dim',
+  consequence: 'text-vermilion',
+  failure: 'text-vermilion',
+  mishap: 'text-vermilion',
+};
+
+export function OutcomeTag({ outcome }: { outcome: Outcome | null }) {
+  if (!outcome) return null;
+  return <span className={`font-semibold ${OUTCOME_TONE[outcome]}`}>{OUTCOME_LABEL[outcome]}</span>;
+}
+
+/** Live-connection badge. */
+export function ConnectionDot() {
+  const connected = useConnected();
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-parchment-dim" role="status">
+      <span className={`h-2 w-2 rounded-full ${connected ? 'bg-jade' : 'animate-pulse bg-vermilion'}`} aria-hidden="true" />
+      {connected ? 'Live' : 'Reconnecting…'}
+    </span>
+  );
+}
+
+export function Toasts() {
+  const toasts = useToasts();
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-3">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          role={t.tone === 'error' ? 'alert' : 'status'}
+          className={`rise-in pointer-events-auto max-w-md rounded border px-4 py-2 text-sm shadow-lg ${
+            t.tone === 'error' ? 'border-vermilion bg-vermilion-dim/90' : 'border-gold-dim bg-charcoal-high/95'
+          }`}
+        >
+          {t.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A simple modal sheet that slides up on phones. */
+export function Sheet({ title, onClose, children }: { title: string; onClose?: () => void; children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/70 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="panel rise-in max-h-[92dvh] w-full max-w-lg overflow-y-auto p-5">
+        <header className="mb-3 flex items-center justify-between">
+          <h2 className="title text-xl">{title}</h2>
+          {onClose && (
+            <Button tone="quiet" small onClick={onClose} aria-label="Close">
+              ✕
+            </Button>
+          )}
+        </header>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="label">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/** A number with − and + buttons, for DM adjustments. */
+export function Stepper({ onStep, label }: { onStep: (delta: number) => void; label: string }) {
+  const [amount, setAmount] = useState(1);
+  return (
+    <div className="flex items-center gap-1" aria-label={label}>
+      <Button small tone="ghost" onClick={() => onStep(-amount)} aria-label={`${label} minus`}>
+        −
+      </Button>
+      <input
+        type="number"
+        min={1}
+        value={amount}
+        onChange={(e) => setAmount(Math.max(1, Number(e.target.value) || 1))}
+        className="w-14 px-1 py-1 text-center text-sm"
+        aria-label={`${label} amount`}
+      />
+      <Button small tone="ghost" onClick={() => onStep(amount)} aria-label={`${label} plus`}>
+        +
+      </Button>
+    </div>
+  );
+}

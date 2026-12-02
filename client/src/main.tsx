@@ -1,18 +1,21 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
-import { DmApp } from './dm/DmApp.tsx';
-import { PlayerApp } from './player/PlayerApp.tsx';
-import { Home } from './ui/Home.tsx';
+import { start } from './ui/socket.ts';
 
 // One web app, two screens: the address decides which one opens.
-// /dm → DM console (laptop), /play → player app (phone). Anything else → a small menu.
-function pickScreen(pathname: string) {
-  if (pathname.startsWith('/dm')) return <DmApp />;
-  if (pathname.startsWith('/play')) return <PlayerApp />;
-  return <Home />;
+// /dm → DM console (laptop). Everything else → the player app (phones arrive
+// via the QR code at /play?s=CODE). Each screen is loaded only when needed, so
+// phones never download the DM console.
+async function boot() {
+  const isDm = window.location.pathname.startsWith('/dm');
+  start(isDm ? 'dm' : 'player');
+  const Screen = isDm ? (await import('./dm/DmApp.tsx')).DmApp : (await import('./player/PlayerApp.tsx')).PlayerApp;
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Screen />
+    </StrictMode>,
+  );
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>{pickScreen(window.location.pathname)}</StrictMode>,
-);
+void boot();

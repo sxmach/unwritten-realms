@@ -1,0 +1,183 @@
+// The character sheet: the phone's home screen (GDD Decision 08).
+
+import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, ORIGINS, SKILLS } from '@ur/shared/content';
+import { EXHAUSTION_EFFECTS, attributeModifier, deriveSheet, skillModifier } from '@ur/shared/rules';
+import type { CharacterSheet } from '@ur/shared/types';
+import { Bar, Panel, Pips, Term, signed } from '../ui/kit.tsx';
+
+const STATUS_TEXT: Record<CharacterSheet['status'], string> = {
+  active: '',
+  dying: 'Dying — death saves each turn',
+  stable: 'Stable, unconscious',
+  dead: 'Dead',
+  consumed: 'Consumed — now the DM’s villain',
+};
+
+export function SheetTab({ c }: { c: CharacterSheet }) {
+  const d = deriveSheet(c);
+  const cls = CLASSES[c.classKey];
+  return (
+    <div className="flex flex-col gap-3">
+      <Panel>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="title text-2xl">{c.name}</h1>
+            <p className="text-sm text-parchment-dim">
+              {ANCESTRIES[c.ancestry]?.name} {cls?.name} <span lang="hi" className="font-serif text-gold">{cls?.devanagari}</span> · level {c.level}
+            </p>
+            <p className="text-xs text-parchment-faint">
+              {ORIGINS[c.origin]?.name} · {c.xp} XP
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-1 text-center text-xs">
+            <div className="rounded border border-gold-dim/40 px-2 py-1">
+              <div className="label">AC</div>
+              <div className="text-lg font-bold tabular-nums">{d.ac}</div>
+            </div>
+            <div className="rounded border border-gold-dim/40 px-2 py-1">
+              <div className="label">Speed</div>
+              <div className="text-lg font-bold tabular-nums">{d.speed}</div>
+            </div>
+          </div>
+        </div>
+        {STATUS_TEXT[c.status] && (
+          <p className="mt-2 rounded border border-vermilion/60 bg-vermilion-dim/30 px-3 py-1.5 text-sm">
+            {STATUS_TEXT[c.status]}
+            {c.status === 'dying' && ` (${c.deathSaves.successes}✓ ${c.deathSaves.failures}✗)`}
+          </p>
+        )}
+
+        <div className="mt-3 flex flex-col gap-2">
+          <div>
+            <div className="mb-1 flex justify-between text-sm">
+              <span className="label">HP</span>
+              <span className="tabular-nums">
+                {c.hp} / {d.hpMaxNow}
+                {d.hpMaxNow < c.hpMax && <span className="text-xs text-vermilion"> (halved)</span>}
+              </span>
+            </div>
+            <Bar value={c.hp} max={d.hpMaxNow} />
+          </div>
+          {c.focusMax > 0 && (
+            <div>
+              <div className="mb-1 flex justify-between text-sm">
+                <span className="label">Focus</span>
+                <span className="tabular-nums">
+                  {c.focus} / {c.focusMax}
+                </span>
+              </div>
+              <Bar value={c.focus} max={c.focusMax} tone="indigo" />
+            </div>
+          )}
+          <div className="flex items-center justify-between">
+            <span className="label">Exhaustion</span>
+            <Pips value={c.exhaustion} max={6} label="Exhaustion" />
+          </div>
+          {c.exhaustion > 0 && <p className="text-xs text-parchment-dim">{EXHAUSTION_EFFECTS.slice(0, c.exhaustion).join(' · ')}</p>}
+          <div className="flex items-center justify-between">
+            <span className="label">Corruption</span>
+            <Pips value={c.corruption} max={10} tone="vermilion" label="Corruption" />
+          </div>
+          {d.burdened && <p className="text-xs text-vermilion">Burdened: speed halved, 1 exhaustion per day of travel.</p>}
+        </div>
+
+        {c.injuries.length > 0 && (
+          <div className="mt-3">
+            <p className="label mb-1">Injuries</p>
+            <ul className="flex flex-col gap-1 text-sm">
+              {c.injuries.map((i) => (
+                <li key={i.id} className="flex gap-2">
+                  <span className={i.severity === 'minor' ? 'text-gold' : 'text-vermilion'}>{i.severity}</span>
+                  {i.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Panel>
+
+      <Panel title="Attributes">
+        <ul className="grid grid-cols-3 gap-2">
+          {ATTRIBUTE_KEYS.map((k) => (
+            <li key={k} className="flex flex-col items-center rounded border border-gold-dim/40 py-2">
+              <Term hi={ATTRIBUTES[k].devanagari} en={ATTRIBUTES[k].name} className="items-center text-center" />
+              <span className="mt-1 text-2xl font-bold tabular-nums">{signed(attributeModifier(c.attributes[k]))}</span>
+              <span className="text-xs text-parchment-faint tabular-nums">{c.attributes[k]}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <Panel title="Skills" right={<span className="text-xs text-parchment-faint">Proficiency {signed(d.pb)}</span>}>
+        <ul className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+          {Object.values(SKILLS).map((s) => {
+            const prof = c.skills.includes(s.key);
+            const marks = c.practiceMarks[s.key] ?? 0;
+            return (
+              <li key={s.key} className="flex items-center justify-between">
+                <span className={prof ? 'text-parchment' : 'text-parchment-dim'}>
+                  <span className={`mr-1.5 inline-block h-2 w-2 rotate-45 border ${prof ? 'border-gold bg-gold' : 'border-parchment-faint'}`} />
+                  {s.name}
+                  {c.expertise.includes(s.key) && <span className="ml-1 text-gold">★</span>}
+                  {!prof && marks > 0 && <span className="ml-1 text-xs text-gold-dim">{'•'.repeat(marks)}</span>}
+                </span>
+                <span className="tabular-nums">{signed(skillModifier(c, s.key))}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2 text-xs text-parchment-faint">• practice marks: three become proficiency at your next long rest.</p>
+      </Panel>
+
+      {cls && cls.abilities.length > 0 && (
+        <Panel title="Abilities">
+          <ul className="flex flex-col gap-2">
+            {cls.abilities.map((a) => (
+              <li key={a.key} className="rounded border border-gold-dim/30 p-2">
+                <div className="flex justify-between">
+                  <span className="font-serif">{a.name}</span>
+                  <span className="text-xs text-parchment-dim">
+                    {a.corruptionCost ? `${a.corruptionCost} Corruption` : a.focusCost ? `${a.focusCost} Focus` : 'free'}
+                  </span>
+                </div>
+                <p className="text-sm text-parchment-dim">{a.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-parchment-faint">Use them from the Act tab.</p>
+        </Panel>
+      )}
+
+      <Panel title="Who you are">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+          {c.look && (
+            <>
+              <dt className="label pt-0.5">Look</dt>
+              <dd>{c.look}</dd>
+            </>
+          )}
+          {c.bond && (
+            <>
+              <dt className="label pt-0.5">Bond</dt>
+              <dd>{c.bond}</dd>
+            </>
+          )}
+          {c.fear && (
+            <>
+              <dt className="label pt-0.5">Fear</dt>
+              <dd>{c.fear}</dd>
+            </>
+          )}
+          <dt className="label pt-0.5">Contact</dt>
+          <dd>{c.contact}</dd>
+          {c.secret && (
+            <>
+              <dt className="label pt-0.5 text-indigo">Secret</dt>
+              <dd className="text-parchment-dim">{c.secret}</dd>
+            </>
+          )}
+        </dl>
+      </Panel>
+    </div>
+  );
+}

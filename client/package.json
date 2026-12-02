@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "description": "The browser app: DM console (laptop) and player app (phone).",
   "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
   "dependencies": {
     "@ur/shared": "*",
     "react": "^19.3.1",

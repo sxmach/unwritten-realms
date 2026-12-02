@@ -1,0 +1,198 @@
+// The Act tab: standard action buttons, a free-form box, the secret toggle
+// (GDD Decisions 09, 42), and in a tactical fight the grid and turn controls.
+
+import { useMemo, useState } from 'react';
+import { CLASSES, STANDARD_ACTIONS } from '@ur/shared/content';
+import { deriveSheet, gridDistance, reachableSquares, weaponOptions } from '@ur/shared/rules';
+import type { Combatant, PlayerView } from '@ur/shared/types';
+import { CombatGrid, TurnOrder } from '../ui/CombatGrid.tsx';
+import { Button, Panel } from '../ui/kit.tsx';
+import { send } from '../ui/socket.ts';
+import { check } from '../ui/toast.ts';
+
+const STATUS_LABEL = { pending: 'Waiting for the DM', 'awaiting-roll': 'Roll requested', resolved: 'Resolved', rejected: 'Turned down' };
+
+function CombatPanel({ view }: { view: PlayerView }) {
+  const c = view.myCharacter!;
+  const combat = view.combat;
+  const me = Object.values(combat.combatants).find((cb) => cb.characterId === c.id) ?? null;
+  const current = combat.round > 0 ? combat.combatants[combat.order[combat.turnIndex]!] : null;
+  const myTurn = !!me && current?.id === me.id;
+  const weapons = weaponOptions(c);
+  const [weaponId, setWeaponId] = useState<string | null>(weapons[0]?.lineId ?? null);
+  const weapon = weapons.find((w) => w.lineId === weaponId) ?? weapons[0]!;
+  const speed = deriveSheet(c).speed;
+  const canAct = myTurn && c.status === 'active';
+
+  const reach = useMemo(() => {
+    if (!canAct || !me) return new Set<string>();
+    const left = speed - me.movedSquares;
+    const taken = Object.values(combat.combatants).filter((x) => x.id !== me.id && !x.defeated);
+    return new Set(reachableSquares(me, left, combat.grid, taken).map((q) => `${q.x},${q.y}`));
+  }, [canAct, me, speed, combat]);
+
+  const targetable = useMemo(() => {
+    if (!canAct || !me || me.actionUsed) return new Set<string>();
+    return new Set(
+      Object.values(combat.combatants)
+        .filter((t) => t.kind === 'enemy' && !t.defeated && gridDistance(me, t) <= weapon.range)
+        .map((t) => t.id),
+    );
+  }, [canAct, me, combat, weapon]);
+
+  const pcHp = (cid: string) => {
+    if (cid === c.id) return { hp: c.hp, hpMax: c.hpMax };
+    const p = view.party.find((x) => x.id === cid);
+    return p ? { hp: p.hp, hpMax: p.hpMax } : null;
+  };
+
+  async function onToken(t: Combatant) {
+    if (!targetable.has(t.id)) return;
+    check(await send('combat:attack', { targetId: t.id, inventoryLineId: weapon.lineId }));
+  }
+
+  return (
+    <Panel title={`Combat · round ${combat.round || '–'}`}>
+      <TurnOrder combat={combat} />
+      <div className="my-3">
+        <CombatGrid
+          combat={combat}
+          pcHp={pcHp}
+          highlight={reach}
+          targetable={targetable}
+          mineId={me?.id}
+          onSquare={canAct ? (x, y) => void send('combat:move', { x, y }).then((r) => check(r)) : undefined}
+          onToken={(t) => void onToken(t)}
+        />
+      </div>
+      {!me && <p className="text-sm text-parchment-dim">You are not in this fight.</p>}
+      {me && !myTurn && <p className="text-sm text-parchment-dim">Waiting for {current?.name ?? 'initiative'}…</p>}
+      {canAct && me && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm">
+            <span className="text-gold">Your turn.</span> Move: {speed - me.movedSquares} squares left · Action: {me.actionUsed ? 'used' : 'ready'} · Minor:{' '}
+            {me.minorUsed ? 'used' : 'ready'}
+          </p>
+          <label className="flex items-center gap-2 text-sm">
+            <span className="label">Weapon</span>
+            <select value={weapon.lineId ?? ''} onChange={(e) => setWeaponId(e.target.value || null)} className="flex-1 py-1">
+              {weapons.map((w) => (
+                <option key={w.lineId ?? 'unarmed'} value={w.lineId ?? ''}>
+                  {w.name} (+{w.attackBonus}, {w.damage.count}d{w.damage.sides}
+                  {w.damage.bonus ? `${w.damage.bonus > 0 ? '+' : ''}${w.damage.bonus}` : ''}, reach {w.range})
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-xs text-parchment-faint">Tap a glowing square to move. Tap an enemy ringed in red to attack.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button tone="ghost" disabled={me.minorUsed} onClick={() => void send('combat:minor', {}).then((r) => check(r))}>
+              Minor action
+            </Button>
+            <Button onClick={() => void send('combat:endTurn', {}).then((r) => check(r))}>End turn</Button>
+          </div>
+        </div>
+      )}
+      {myTurn && c.status === 'dying' && <p className="mt-2 text-sm text-vermilion">You are dying: roll your death save when asked.</p>}
+    </Panel>
+  );
+}
+
+export function ActTab({ view }: { view: PlayerView }) {
+  const c = view.myCharacter!;
+  const [kind, setKind] = useState<string>('freeform');
+  const [text, setText] = useState('');
+  const [secret, setSecret] = useState(false);
+  const [target, setTarget] = useState('');
+  const [busy, setBusy] = useState(false);
+  const abilities = CLASSES[c.classKey]?.abilities ?? [];
+  const fighting = view.combat.active && view.scene.mode === 'tactical';
+  const gone = c.status === 'dead' || c.status === 'consumed';
+
+  async function submit() {
+    setBusy(true);
+    const reply = await send('action:submit', { kind, text: text.trim(), secret, targetCharacterId: target || null });
+    setBusy(false);
+    if (check(reply, secret ? 'Sent to the DM in secret.' : 'Sent to the DM.')) {
+      setText('');
+      setKind('freeform');
+      setTarget('');
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {fighting && <CombatPanel view={view} />}
+
+      {gone ? (
+        <Panel>
+          <p className="text-parchment-dim">{c.name} can no longer act. Ask the DM, or make a new character from the menu.</p>
+        </Panel>
+      ) : (
+        <Panel title={fighting ? 'Something else?' : 'What do you do?'}>
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {STANDARD_ACTIONS.map((a) => (
+              <Button key={a} small tone={kind === a ? 'gold' : 'ghost'} onClick={() => setKind(kind === a ? 'freeform' : a)}>
+                {a}
+              </Button>
+            ))}
+            {abilities.map((a) => (
+              <Button key={a.key} small tone={kind === `ability:${a.key}` ? 'gold' : 'ghost'} onClick={() => setKind(kind === `ability:${a.key}` ? 'freeform' : `ability:${a.key}`)}>
+                ✦ {a.name.replace(' (placeholder)', '')}
+              </Button>
+            ))}
+          </div>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={3}
+            maxLength={2000}
+            className="w-full"
+            placeholder={kind === 'freeform' ? 'Describe anything you want to try…' : `${kind.startsWith('ability:') ? 'Use it how?' : kind}: describe it…`}
+          />
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={secret} disabled={!view.charter.secretActions} onChange={(e) => setSecret(e.target.checked)} className="h-5 w-5" />
+              Secret (only the DM sees it)
+            </label>
+            {view.party.length > 0 && (
+              <select value={target} onChange={(e) => setTarget(e.target.value)} className="py-1 text-sm" aria-label="Target">
+                <option value="">No target</option>
+                {view.party.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    → {p.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          {target && view.charter.pvp === 'off' && <p className="mt-1 text-xs text-parchment-faint">PvP is Off in the charter: you can't act against another player's character.</p>}
+          <Button className="mt-3 w-full" disabled={busy || (!text.trim() && kind === 'freeform')} onClick={() => void submit()}>
+            {secret ? 'Send secretly to the DM' : 'Send to the DM'}
+          </Button>
+        </Panel>
+      )}
+
+      {view.myActions.length > 0 && (
+        <Panel title="Your recent actions">
+          <ul className="flex flex-col gap-2 text-sm">
+            {view.myActions.slice(0, 8).map((a) => (
+              <li key={a.id} className="border-b border-gold-dim/20 pb-2 last:border-0">
+                <div className="flex justify-between gap-2">
+                  <span>
+                    {a.secret && <span className="mr-1 text-indigo">(secret)</span>}
+                    {a.text || a.kind}
+                  </span>
+                  <span className={`shrink-0 text-xs ${a.status === 'rejected' ? 'text-vermilion' : a.status === 'resolved' ? 'text-jade' : 'text-gold'}`}>
+                    {STATUS_LABEL[a.status]}
+                  </span>
+                </div>
+                {a.dmNote && <p className="text-xs text-parchment-dim">DM: {a.dmNote}</p>}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+    </div>
+  );
+}
