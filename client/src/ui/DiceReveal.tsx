@@ -48,10 +48,10 @@ export function DiceReveal({ results }: { results: RollResult[] }) {
           {current.dice.map((d, i) => (
             <div
               key={`${current.id}-${i}`}
-              className={`dice-tumble flex h-12 w-12 items-center justify-center border-2 font-sans text-xl font-bold tabular-nums ${
-                twoDice && d !== current.natural ? 'border-parchment-faint text-parchment-faint' : 'border-gold text-gold'
+              className={`die dice-tumble flex h-12 w-12 items-center justify-center font-sans text-xl font-bold tabular-nums ${
+                twoDice && d !== current.natural ? 'die-unused text-parchment-faint' : 'text-gold'
               }`}
-              style={{ clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)', animationDelay: `${i * 90}ms` }}
+              style={{ animationDelay: `${i * 90}ms` }}
             >
               {rolling ? '·' : d}
             </div>

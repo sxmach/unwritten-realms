@@ -136,7 +136,7 @@ export function Toasts() {
         <div
           key={t.id}
           role={t.tone === 'error' ? 'alert' : 'status'}
-          className={`rise-in pointer-events-auto max-w-md rounded border px-4 py-2 text-sm shadow-lg ${
+          className={`toast rise-in pointer-events-auto max-w-md rounded-sm border px-4 py-2 font-serif text-sm shadow-lg ${
             t.tone === 'error' ? 'border-vermilion bg-vermilion-dim/90' : 'border-gold-dim bg-charcoal-high/95'
           }`}
         >
@@ -151,7 +151,7 @@ export function Toasts() {
 export function Sheet({ title, onClose, children }: { title: string; onClose?: () => void; children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/70 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="panel rise-in max-h-[92dvh] w-full max-w-lg overflow-y-auto p-5">
+      <div className="panel panel-sheet rise-in max-h-[92dvh] w-full max-w-lg overflow-y-auto p-5">
         <header className="mb-3 flex items-center justify-between">
           <h2 className="title text-xl">{title}</h2>
           {onClose && (

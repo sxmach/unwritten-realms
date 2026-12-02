@@ -332,7 +332,7 @@ export function CreateCharacter({ view, onCancel, onCreated }: { view: PlayerVie
         </Panel>
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-gold-dim/40 bg-charcoal/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <nav className="bar-bottom fixed inset-x-0 bottom-0 z-20 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-md gap-2">
           {step > 0 ? (
             <Button tone="ghost" onClick={() => setStep(step - 1)}>

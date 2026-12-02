@@ -388,3 +388,47 @@ input[type='checkbox'] {
     animation: none;
   }
 }
+
+/* Sheets that slide up from the bottom of a phone touch the screen edges and
+   scroll, so their corners tuck inside and the bottom pair is dropped. */
+.panel-sheet::before {
+  left: 1px;
+  right: 1px;
+  top: 1px;
+}
+.panel-sheet::after {
+  display: none;
+}
+
+/* A die: a cast-bronze hexagon rim around a dark stone face. */
+.die {
+  position: relative;
+  isolation: isolate;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, #f2d28c, #b9853f 35%, #6b4720 75%, #3a2510);
+  text-shadow: 0 0 10px rgb(230 189 110 / 0.45);
+}
+.die::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  clip-path: inherit;
+  background:
+    radial-gradient(circle at 40% 30%, #3a2c20, #17110c 75%),
+    #17110c;
+}
+.die-unused {
+  background: linear-gradient(160deg, #8a7a62, #4a3f33 60%, #2a231c);
+  text-shadow: none;
+}
+
+/* Toasts: a small plaque with a bronze edge. Colours come from the tone classes. */
+.toast {
+  background-image:
+    url('/ornaments/grain.svg'),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.25));
+  box-shadow:
+    inset 0 1px 0 rgb(255 220 150 / 0.15),
+    0 6px 16px rgb(0 0 0 / 0.6);
+}
