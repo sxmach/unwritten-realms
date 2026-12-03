@@ -14,3 +14,7 @@ server/data/*
 
 .DS_Store
 Thumbs.db
+
+# Your own loading-screen picture stays on this laptop (it may not be yours to publish).
+client/public/art/splash.jpg
+client/public/art/splash.png

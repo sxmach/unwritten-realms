@@ -11,7 +11,6 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap"
       rel="stylesheet"
     />
-    <link rel="preload" as="image" href="/art/naga-stepwell.svg" />
     <!--
       The loading screen. It lives here, not in React, so it shows the instant the
       page opens, before any JavaScript has loaded. src/ui/splash.ts drives it:
@@ -210,7 +209,16 @@
   </head>
   <body>
     <div id="splash" class="splash" data-state="loading">
-      <img class="splash-art" src="/art/naga-stepwell.svg" alt="" />
+      <!-- Your own picture wins: client/public/art/splash.jpg (or .png). It is kept
+           out of git, so art you don't own the rights to never lands on GitHub.
+           If it isn't there, the naga drawing shows instead. -->
+      <img
+        class="splash-art"
+        src="/art/splash.jpg"
+        data-next="/art/splash.png,/art/naga-stepwell.svg"
+        onerror="var n=this.dataset.next.split(',');if(n[0]){this.src=n.shift();this.dataset.next=n.join(',')}else{this.onerror=null}"
+        alt=""
+      />
       <div class="splash-shade"></div>
       <div class="splash-content">
         <p class="splash-hi" lang="hi">अनलिखे लोक</p>
