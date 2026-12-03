@@ -1,6 +1,6 @@
 // The session log / journal: newest at the bottom, auto-scrolling.
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { formatDate } from '@ur/shared/rules';
 import type { LogEntry } from '@ur/shared/types';
 
@@ -13,14 +13,22 @@ const KIND_STYLE: Record<LogEntry['kind'], string> = {
 };
 
 export function LogList({ log, showVisibility, className = 'max-h-96' }: { log: LogEntry[]; showVisibility?: boolean; className?: string }) {
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  const box = useRef<HTMLDivElement>(null);
+  const pinned = useRef(true); // was the reader at the bottom before this update?
+  // Follow new lines only inside the log box (never the whole page), and only if
+  // the reader was already at the bottom, so scrolling back to read isn't undone.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el && pinned.current) el.scrollTop = el.scrollHeight;
   }, [log.length]);
+  const onScroll = () => {
+    const el = box.current;
+    if (el) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  };
 
   let lastDay = '';
   return (
-    <div className={`overflow-y-auto pr-1 text-sm ${className}`}>
+    <div ref={box} onScroll={onScroll} className={`overflow-y-auto overscroll-contain pr-1 text-sm ${className}`}>
       <ul className="flex flex-col gap-1.5">
         {log.map((e) => {
           const day = formatDate(e.gameMinutes).split(' · ')[0]!;
@@ -43,7 +51,6 @@ export function LogList({ log, showVisibility, className = 'max-h-96' }: { log: 
           );
         })}
       </ul>
-      <div ref={end} />
     </div>
   );
 }

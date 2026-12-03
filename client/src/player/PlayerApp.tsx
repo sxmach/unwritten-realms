@@ -162,6 +162,28 @@ function PauseButton({ view }: { view: PlayerView }) {
   );
 }
 
+/** The DM's scene text: two lines by default so it doesn't push the screen down; tap to read it all. */
+function SceneStrip({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState(text);
+  // New scene text from the DM opens again in full once, so nobody misses it.
+  if (seen !== text) {
+    setSeen(text);
+    setOpen(true);
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(!open)}
+      aria-expanded={open}
+      className="block w-full border-b border-gold-dim/20 px-4 py-2 text-left font-serif text-sm italic text-parchment-dim"
+    >
+      <span className={open ? '' : 'line-clamp-2'}>{text}</span>
+      <span className="mt-0.5 block font-sans text-[11px] not-italic text-gold/80">{open ? 'Tap to fold away' : 'Tap to read the scene'}</span>
+    </button>
+  );
+}
+
 export function PlayerApp() {
   const { view: anyView, ready, kicked } = useStore();
   const view = anyView?.role === 'player' ? anyView : null;
@@ -256,7 +278,7 @@ export function PlayerApp() {
             <p className="bg-vermilion-dim/60 px-4 py-2 text-center text-sm">Someone pressed pause. The game waits for the DM.</p>
           )}
           {view.scene.narration && tab !== 'journal' && (
-            <p className="border-b border-gold-dim/20 px-4 py-2 font-serif text-sm italic text-parchment-dim">{view.scene.narration}</p>
+            <SceneStrip text={view.scene.narration} />
           )}
 
           <main data-tour="main" className="mx-auto w-full max-w-xl flex-1 px-4 pt-5 pb-28">

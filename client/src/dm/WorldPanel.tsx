@@ -26,9 +26,20 @@ export function ScenePanel({ view }: { view: DmView }) {
   return (
     <Panel tour="scene" title="Scene" right={<span className="text-xs text-parchment-dim">{formatDate(view.gameMinutes)}</span>}>
       <div className="flex flex-col gap-2">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Scene title (players see it)" />
-        <textarea value={narration} onChange={(e) => setNarration(e.target.value)} rows={2} placeholder="What the players see and hear (shown on every phone)" />
-        <textarea value={dmNotes} onChange={(e) => setDmNotes(e.target.value)} rows={2} placeholder="Your private notes (only you)" className="border-indigo/50" />
+        {/* Labels above each box (not only placeholders) so it's clear, even once
+            filled in, which text the players see and which only the DM sees. */}
+        <label className="flex flex-col gap-1">
+          <span className="label">Title (players see it)</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The Drowned Stepwell" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="label">Scene (shown on every phone)</span>
+          <textarea value={narration} onChange={(e) => setNarration(e.target.value)} rows={3} placeholder="What the players see and hear" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="label text-indigo">Your notes (only you)</span>
+          <textarea value={dmNotes} onChange={(e) => setDmNotes(e.target.value)} rows={2} placeholder="Secrets, what's really going on" className="border-indigo/50" />
+        </label>
         <Button small onClick={() => void send('scene:update', { title: title.trim(), narration: narration.trim(), dmNotes: dmNotes.trim() }).then((r) => check(r, 'Scene updated.'))}>
           Update the scene
         </Button>
@@ -82,7 +93,7 @@ export function MapPanel({ view }: { view: DmView }) {
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
   return (
-    <Panel tour="map" title="Map">
+    <Panel tour="map" title="Map" fold="dm-map">
       <MapView places={view.places} dm onPlace={(p) => void send('place:reveal', { placeId: p.id, revealed: !p.revealed }).then((r) => check(r, p.revealed ? `${p.name} hidden.` : `${p.name} revealed.`))} />
       <p className="mt-1 text-xs text-parchment-faint">Click a place to reveal it to the players (or hide it again). Faded places are hidden.</p>
       <details className="mt-2 text-sm">
@@ -120,7 +131,7 @@ export function StoryPanel({ view }: { view: DmView }) {
   const pcs = view.characters.filter((c) => c.ownerPlayerId);
 
   return (
-    <Panel tour="story" title="Quests and favours">
+    <Panel tour="story" title="Quests and favours" fold="dm-story">
       <ul className="mb-2 flex flex-col gap-1 text-sm">
         {view.quests.map((q) => (
           <li key={q.id}>
@@ -206,7 +217,7 @@ export function CharterPanel({ view }: { view: DmView }) {
   const players = view.players.filter((p) => !p.kicked && !p.isBot);
 
   return (
-    <Panel tour="charter" title="Table charter" right={ch.confirmed ? <span className="text-xs text-jade">Confirmed</span> : <span className="text-xs text-vermilion-text">Not confirmed</span>}>
+    <Panel tour="charter" title="Table charter" fold="dm-charter" startFolded={ch.confirmed} right={ch.confirmed ? <span className="text-xs text-jade">Confirmed</span> : <span className="text-xs text-vermilion-text">Not confirmed</span>}>
       <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
         <span className="label">PvP</span>
         <select value={ch.pvp} onChange={(e) => save({ pvp: e.target.value as typeof ch.pvp })} className="py-1">

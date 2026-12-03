@@ -116,7 +116,7 @@ export function DmApp() {
         </div>
         <div className="flex flex-col gap-6">
           <ScenePanel view={view} />
-          <Panel tour="log" title="Log">
+          <Panel tour="log" title="Log" fold="dm-log">
             <LogList log={view.log} showVisibility className="max-h-[28rem]" />
           </Panel>
           <MapPanel view={view} />

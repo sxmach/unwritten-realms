@@ -2,6 +2,7 @@
 
 import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, ORIGINS, SKILLS } from '@ur/shared/content';
 import { EXHAUSTION_EFFECTS, attributeModifier, deriveSheet, skillModifier } from '@ur/shared/rules';
+import { useState } from 'react';
 import type { CharacterSheet } from '@ur/shared/types';
 import { Bar, Panel, Pips, Term, signed } from '../ui/kit.tsx';
 
@@ -16,6 +17,11 @@ const STATUS_TEXT: Record<CharacterSheet['status'], string> = {
 export function SheetTab({ c }: { c: CharacterSheet }) {
   const d = deriveSheet(c);
   const cls = CLASSES[c.classKey];
+  // The skill list starts short (trained or practising skills), so the sheet
+  // isn't a wall of eighteen rows. "Show all" opens the full list.
+  const [allSkills, setAllSkills] = useState(false);
+  const best = Object.values(SKILLS).filter((s) => c.skills.includes(s.key) || (c.practiceMarks[s.key] ?? 0) > 0);
+  const skillsShown = allSkills || best.length === 0 ? Object.values(SKILLS) : best;
   return (
     <div className="flex flex-col gap-6">
       <Panel>
@@ -110,7 +116,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
 
       <Panel title="Skills" right={<span className="text-xs text-parchment-faint">Proficiency {signed(d.pb)}</span>}>
         <ul className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-          {Object.values(SKILLS).map((s) => {
+          {skillsShown.map((s) => {
             const prof = c.skills.includes(s.key);
             const marks = c.practiceMarks[s.key] ?? 0;
             return (
@@ -119,14 +125,17 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
                   <span className={`mr-1.5 inline-block h-2 w-2 rotate-45 border ${prof ? 'border-gold bg-gold' : 'border-parchment-faint'}`} />
                   {s.name}
                   {c.expertise.includes(s.key) && <span className="ml-1 text-gold">★</span>}
-                  {!prof && marks > 0 && <span className="ml-1 text-xs text-gold-dim">{'•'.repeat(marks)}</span>}
+                  {!prof && marks > 0 && <span className="ml-1 text-xs text-ember">{'•'.repeat(marks)}</span>}
                 </span>
                 <span className="tabular-nums">{signed(skillModifier(c, s.key))}</span>
               </li>
             );
           })}
         </ul>
-        <p className="mt-2 text-xs text-parchment-faint">• practice marks: three become proficiency at your next long rest.</p>
+        <button type="button" className="mt-2 min-h-8 text-sm text-gold underline decoration-gold/40 underline-offset-4" onClick={() => setAllSkills(!allSkills)}>
+          {allSkills ? 'Show only your best skills' : `Show all ${Object.keys(SKILLS).length} skills`}
+        </button>
+        <p className="mt-1 text-xs text-parchment-faint">• practice marks: three become proficiency at your next long rest.</p>
       </Panel>
 
       {cls && cls.abilities.length > 0 && (

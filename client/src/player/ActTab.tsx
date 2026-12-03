@@ -155,6 +155,7 @@ export function ActTab({ view }: { view: PlayerView }) {
   const [secret, setSecret] = useState(false);
   const [target, setTarget] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showKinds, setShowKinds] = useState(false);
   const abilities = CLASSES[c.classKey]?.abilities ?? [];
   const fighting = view.combat.active && view.scene.mode === 'tactical';
   const gone = c.status === 'dead' || c.status === 'consumed';
@@ -180,27 +181,49 @@ export function ActTab({ view }: { view: PlayerView }) {
         </Panel>
       ) : (
         <Panel title={fighting ? 'Something else?' : 'What do you do?'}>
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {STANDARD_ACTIONS.map((a) => (
-              <Button key={a} small tone={kind === a ? 'gold' : 'ghost'} onClick={() => setKind(kind === a ? 'freeform' : a)}>
-                {a}
-              </Button>
-            ))}
-            {abilities.map((a) => (
-              <Button key={a.key} small tone={kind === `ability:${a.key}` ? 'gold' : 'ghost'} onClick={() => setKind(kind === `ability:${a.key}` ? 'freeform' : `ability:${a.key}`)}>
-                ✦ {a.name.replace(' (placeholder)', '')}
-              </Button>
-            ))}
-          </div>
+          {/* Writing comes first: most of the time a player just says what they do.
+              Picking a kind of action is optional and tucked away. */}
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={3}
             maxLength={2000}
             className="w-full"
-            placeholder={kind === 'freeform' ? 'Describe anything you want to try…' : kind.startsWith('ability:') ? 'How do you use it?' : `${kind}: describe it…`}
+            aria-label="What you do"
+            placeholder={kind === 'freeform' ? 'Say what your character tries…' : kind.startsWith('ability:') ? 'How do you use it?' : `${kind}: describe it…`}
           />
-          <div className="mt-2 flex flex-wrap items-center gap-3">
+          {abilities.length > 0 && (
+            <div className="mt-3">
+              <p className="label mb-1.5">Your abilities</p>
+              <div className="flex flex-wrap gap-1.5">
+                {abilities.map((a) => {
+                  const k = `ability:${a.key}`;
+                  return (
+                    <Button key={a.key} small tone={kind === k ? 'gold' : 'ghost'} aria-pressed={kind === k} onClick={() => setKind(kind === k ? 'freeform' : k)}>
+                      ✦ {a.name}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          <div className="mt-3">
+            <button type="button" className="label flex min-h-8 items-center gap-1.5" aria-expanded={showKinds} onClick={() => setShowKinds(!showKinds)}>
+              <span aria-hidden="true">{showKinds ? '▾' : '▸'}</span>
+              Kind of action (optional)
+              {kind !== 'freeform' && !kind.startsWith('ability:') && <span className="text-gold">: {kind}</span>}
+            </button>
+            {showKinds && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {STANDARD_ACTIONS.map((a) => (
+                  <Button key={a} small tone={kind === a ? 'gold' : 'ghost'} aria-pressed={kind === a} onClick={() => setKind(kind === a ? 'freeform' : a)}>
+                    {a}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={secret} disabled={!view.charter.secretActions} onChange={(e) => setSecret(e.target.checked)} className="h-5 w-5" />
               Secret (only the DM sees it)

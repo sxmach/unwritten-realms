@@ -36,6 +36,8 @@ export function Panel({
   children,
   className = '',
   tour,
+  fold,
+  startFolded = false,
 }: {
   title?: ReactNode;
   right?: ReactNode;
@@ -43,18 +45,49 @@ export function Panel({
   className?: string;
   /** Lets the guided tour point at this panel (see ui/Guide.tsx). */
   tour?: string;
+  /** Makes the title a fold/unfold switch; the choice is remembered on this device under this name. */
+  fold?: string;
+  startFolded?: boolean;
 }) {
+  const [folded, setFolded] = useFolded(fold, startFolded);
   return (
     <section className={`panel p-4 ${className}`} data-tour={tour}>
       {(title || right) && (
-        <header className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="title text-lg">{title}</h2>}
+        <header className={`${folded ? '' : 'mb-3'} flex items-center justify-between gap-2`}>
+          {title && (
+            <h2 className="title text-lg">
+              {fold ? (
+                <button type="button" aria-expanded={!folded} onClick={() => setFolded(!folded)} className="flex items-center gap-2">
+                  {title}
+                  <span aria-hidden="true" className="text-xs opacity-70">
+                    {folded ? '▸' : '▾'}
+                  </span>
+                </button>
+              ) : (
+                title
+              )}
+            </h2>
+          )}
           {right}
         </header>
       )}
-      {children}
+      {!folded && children}
     </section>
   );
+}
+
+function useFolded(name: string | undefined, startFolded: boolean): [boolean, (v: boolean) => void] {
+  const key = name ? `ur.fold.${name}` : null;
+  const [folded, setFoldedState] = useState(() => {
+    if (!key) return false;
+    const saved = localStorage.getItem(key);
+    return saved === null ? startFolded : saved === '1';
+  });
+  const setFolded = (v: boolean) => {
+    setFoldedState(v);
+    if (key) localStorage.setItem(key, v ? '1' : '0');
+  };
+  return [folded, setFolded];
 }
 
 /** A track shown as pips (exhaustion 0–6, Corruption 0–10). */

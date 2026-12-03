@@ -15,7 +15,7 @@ export function SessionPanel({ view }: { view: DmView }) {
   const charOf = (id: string | null) => view.characters.find((c) => c.id === id);
 
   return (
-    <Panel tour="session" title={`Session ${s.number || ''}`} right={<span className={`text-xs ${s.open ? 'text-jade' : 'text-parchment-faint'}`}>{s.open ? (s.locked ? 'Open · locked' : 'Open') : 'Closed'}</span>}>
+    <Panel tour="session" fold="dm-session" title={`Session ${s.number || ''}`} right={<span className={`text-xs ${s.open ? 'text-jade' : 'text-parchment-faint'}`}>{s.open ? (s.locked ? 'Open · locked' : 'Open') : 'Closed'}</span>}>
       {s.open ? (
         <div className="flex flex-col items-center gap-2">
           {view.qrDataUrl ? (

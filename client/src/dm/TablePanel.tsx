@@ -227,7 +227,7 @@ export function TablePanel({ view }: { view: DmView }) {
         )}
       </Panel>
 
-      <Panel tour="rolls" title="Recent rolls">
+      <Panel tour="rolls" title="Recent rolls" fold="dm-rolls">
         <ul className="flex flex-col gap-2 text-sm">
           {recent.map((r) => (
             <li key={r.id} className="border-b border-gold-dim/20 pb-1.5">
