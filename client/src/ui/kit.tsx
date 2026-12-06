@@ -53,7 +53,7 @@ export function Panel({
   return (
     <section className={`panel p-4 ${className}`} data-tour={tour}>
       {(title || right) && (
-        <header className={`${folded ? '' : 'mb-3'} flex items-center justify-between gap-2`}>
+        <header className={`${folded ? '' : 'mb-3'} flex items-center gap-3`}>
           {title && (
             <h2 className="title text-lg">
               {fold ? (
@@ -68,7 +68,8 @@ export function Panel({
               )}
             </h2>
           )}
-          {right}
+          {title && <span className="panel-rule" aria-hidden="true" />}
+          {right && <div className="ml-auto shrink-0">{right}</div>}
         </header>
       )}
       {!folded && children}
@@ -102,12 +103,19 @@ export function Pips({ value, max, tone = 'gold', label }: { value: number; max:
   );
 }
 
-export function Bar({ value, max, tone = 'jade' }: { value: number; max: number; tone?: 'jade' | 'indigo' | 'vermilion' }) {
+const BAR_FILL = {
+  jade: 'linear-gradient(180deg, #8fd1b6, #4f8f78 55%, #35685a)',
+  indigo: 'linear-gradient(180deg, #a9b8e6, #6a7cb3 55%, #4a5a8c)',
+  vermilion: 'linear-gradient(180deg, #f08a62, #c4482b 55%, #8e2f19)',
+};
+
+export function Bar({ value, max, tone = 'jade', thick }: { value: number; max: number; tone?: 'jade' | 'indigo' | 'vermilion'; thick?: boolean }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  const color = pct <= 25 ? 'bg-vermilion' : { jade: 'bg-jade', indigo: 'bg-indigo', vermilion: 'bg-vermilion' }[tone];
+  // Low HP turns the bar red whatever its colour.
+  const fill = BAR_FILL[pct <= 25 ? 'vermilion' : tone];
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-ink/80">
-      <div className={`h-full ${color} transition-all duration-500`} style={{ width: `${pct}%` }} />
+    <div className={`track ${thick ? 'h-3' : 'h-2'} w-full overflow-hidden rounded-full`}>
+      <div className="track-fill h-full rounded-full transition-[width] duration-500" style={{ width: `${pct}%`, background: fill }} />
     </div>
   );
 }

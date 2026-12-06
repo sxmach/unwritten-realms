@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, EXTRAS, ITEMS, ITEM_KEYS, SKILLS } from '@ur/shared/content';
 import { attributeModifier, deriveSheet, levelForXp } from '@ur/shared/rules';
 import type { CharacterSheet, DmView } from '@ur/shared/types';
+import { Emblem } from '../ui/Emblem.tsx';
 import { Bar, Button, Panel, Pips, Stepper, signed } from '../ui/kit.tsx';
 import { send } from '../ui/socket.ts';
 import { check, toast } from '../ui/toast.ts';
@@ -25,19 +26,24 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
   return (
     <li className="rounded border border-gold-dim/40 p-2.5">
       <button type="button" className="w-full text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="font-serif text-lg">
-            {c.name} {c.isBot && <span className="text-xs text-parchment-faint">(bot)</span>}
-          </span>
-          <span className="text-xs text-parchment-dim">
-            {cls?.name} {c.level} · AC {d.ac}
-          </span>
-        </div>
-        <div className="mt-1 flex items-center gap-2 text-xs">
-          <span className="w-16 tabular-nums">
-            HP {c.hp}/{d.hpMaxNow}
-          </span>
-          <Bar value={c.hp} max={d.hpMaxNow} />
+        <div className="flex items-center gap-3">
+          <Emblem classKey={c.classKey} size={40} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="truncate font-serif text-lg leading-tight">
+                {c.name} {c.isBot && <span className="text-xs text-parchment-faint">(bot)</span>}
+              </span>
+              <span className="shrink-0 text-xs text-parchment-dim">
+                {cls?.name} {c.level} · AC {d.ac}
+              </span>
+            </div>
+            <div className="mt-1.5 flex items-center gap-2 text-xs">
+              <span className="w-14 shrink-0 tabular-nums">
+                HP {c.hp}/{d.hpMaxNow}
+              </span>
+              <Bar value={c.hp} max={d.hpMaxNow} />
+            </div>
+          </div>
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-parchment-dim">
           {EXTRAS.focus && c.focusMax > 0 && (

@@ -4,6 +4,7 @@ import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, EXTRAS, ORIGINS, SKILL
 import { EXHAUSTION_EFFECTS, attributeModifier, deriveSheet, skillModifier } from '@ur/shared/rules';
 import { useState } from 'react';
 import type { CharacterSheet } from '@ur/shared/types';
+import { Emblem } from '../ui/Emblem.tsx';
 import { Bar, Panel, Pips, Term, signed } from '../ui/kit.tsx';
 
 const STATUS_TEXT: Record<CharacterSheet['status'], string> = {
@@ -26,26 +27,36 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
   return (
     <div className="flex flex-col gap-6">
       <Panel>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="title text-2xl">{c.name}</h1>
+        {/* Who this is: the class emblem, the name, and the life of the character at a glance. */}
+        <div className="flex items-center gap-4">
+          <Emblem classKey={c.classKey} size={68} />
+          <div className="min-w-0 flex-1">
+            <h1 className="title truncate text-3xl leading-tight">{c.name}</h1>
             <p className="text-sm text-parchment-dim">
-              {ANCESTRIES[c.ancestry]?.name} {cls?.name} <span lang="hi" className="font-serif text-gold">{cls?.devanagari}</span> · level {c.level}
+              {ANCESTRIES[c.ancestry]?.name} {cls?.name} · Level {c.level}
             </p>
             <p className="text-xs text-parchment-faint">
-              {ORIGINS[c.origin]?.name} · {c.xp} XP
+              <span lang="hi" className="font-serif text-gold/80">
+                {cls?.devanagari}
+              </span>{' '}
+              · {ORIGINS[c.origin]?.name} · {c.xp} XP
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-1 text-center text-xs">
-            <div className="rounded border border-gold-dim/40 px-2 py-1">
-              <div className="label">AC</div>
-              <div className="text-lg font-bold tabular-nums">{d.ac}</div>
+        </div>
+        <div className="mt-4 grid grid-cols-[1fr_auto_auto] items-end gap-2.5">
+          <div>
+            <div className="mb-1.5 flex items-baseline justify-between">
+              <span className="label">HP</span>
+              <span className="tabular-nums">
+                <span className="text-2xl font-semibold text-parchment">{c.hp}</span>
+                <span className="text-parchment-faint"> / {d.hpMaxNow}</span>
+                {d.hpMaxNow < c.hpMax && <span className="text-xs text-vermilion-text"> (halved)</span>}
+              </span>
             </div>
-            <div className="rounded border border-gold-dim/40 px-2 py-1">
-              <div className="label">Speed</div>
-              <div className="text-lg font-bold tabular-nums">{d.speed}</div>
-            </div>
+            <Bar value={c.hp} max={d.hpMaxNow} thick />
           </div>
+          <StatSeal label="AC" value={d.ac} />
+          <StatSeal label="Speed" value={d.speed} />
         </div>
         {STATUS_TEXT[c.status] && (
           <p className="mt-2 rounded border border-vermilion/60 bg-vermilion-dim/30 px-3 py-1.5 text-sm">
@@ -54,17 +65,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
           </p>
         )}
 
-        <div className="mt-3 flex flex-col gap-2">
-          <div>
-            <div className="mb-1 flex justify-between text-sm">
-              <span className="label">HP</span>
-              <span className="tabular-nums">
-                {c.hp} / {d.hpMaxNow}
-                {d.hpMaxNow < c.hpMax && <span className="text-xs text-vermilion-text"> (halved)</span>}
-              </span>
-            </div>
-            <Bar value={c.hp} max={d.hpMaxNow} />
-          </div>
+        <div className="mt-3 flex flex-col gap-2 empty:hidden">
           {EXTRAS.focus && c.focusMax > 0 && (
             <div>
               <div className="mb-1 flex justify-between text-sm">
@@ -200,6 +201,16 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
         </dl>
       </Panel>
       )}
+    </div>
+  );
+}
+
+/** A small stat in a sunk bronze-edged tile (AC, Speed). */
+function StatSeal({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded border border-gold-dim/50 px-2.5 py-1 text-center">
+      <div className="label leading-none">{label}</div>
+      <div className="mt-0.5 font-serif text-xl leading-tight text-parchment tabular-nums">{value}</div>
     </div>
   );
 }

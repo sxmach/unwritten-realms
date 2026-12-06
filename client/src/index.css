@@ -67,17 +67,18 @@ body {
 
 .panel {
   position: relative;
-  border: 3px solid transparent;
-  border-image: linear-gradient(135deg, #e0b466, #7a5226 22%, #3c2a16 45%, #4f7f6c 58%, #7a5226 75%, #c08c45) 1;
+  border: 2px solid transparent;
+  border-image: linear-gradient(160deg, #c99a52, #6b4720 30%, #3a2816 55%, #6b4720 80%, #a8783a) 1;
   background-image:
-    radial-gradient(circle at 0% 100%, rgb(142 59 29 / 0.28), transparent 42%),
-    radial-gradient(circle at 100% 0%, rgb(94 156 134 / 0.1), transparent 35%),
+    radial-gradient(ellipse at 50% 0%, rgb(210 162 83 / 0.07), transparent 60%),
+    radial-gradient(circle at 0% 100%, rgb(142 59 29 / 0.16), transparent 45%),
     url('/ornaments/grain.png'),
-    linear-gradient(170deg, #241c15, #18120d 60%, #130e0a);
+    linear-gradient(175deg, #241c15, #19130e 55%, #140f0b);
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.7),
-    inset 0 0 28px rgb(0 0 0 / 0.75),
-    0 8px 22px rgb(0 0 0 / 0.55);
+    inset 0 0 0 1px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 1px rgb(255 220 150 / 0.04),
+    inset 0 0 20px rgb(0 0 0 / 0.55),
+    0 10px 24px rgb(0 0 0 / 0.45);
 }
 
 /* Cast-bronze lotus on the two top corners only: four per panel made stacked
@@ -85,33 +86,66 @@ body {
 .panel::before {
   content: '';
   position: absolute;
-  left: -13px;
-  right: -13px;
-  height: 48px;
+  left: -10px;
+  right: -10px;
+  height: 36px;
   background:
-    url('/ornaments/corner.svg') left top / 48px 48px no-repeat,
-    url('/ornaments/corner-mirror.svg') right top / 48px 48px no-repeat;
+    url('/ornaments/corner.svg') left top / 36px 36px no-repeat,
+    url('/ornaments/corner-mirror.svg') right top / 36px 36px no-repeat;
   pointer-events: none;
   z-index: 2;
 }
 .panel::before {
-  top: -13px;
+  top: -10px;
 }
 
-/* A panel's heading sits on a tarnished bronze nameplate. */
+/* A panel's heading: engraved gold, then a fine bronze rule with a bead that runs
+   out to the right edge (see Panel in ui/kit.tsx). */
 .panel > header > .title {
-  display: inline-block;
-  margin-left: 0.6rem;
-  padding: 0.15em 1.1em 0.05em;
-  background:
-    url('/ornaments/grain.png'),
-    linear-gradient(180deg, #4a331c, #2a1c0f 55%, #1d130a);
-  clip-path: polygon(0.7em 0, calc(100% - 0.7em) 0, 100% 50%, calc(100% - 0.7em) 100%, 0.7em 100%, 0 50%);
   color: #ecc77a;
+  line-height: 1.2;
   text-shadow:
     0 1px 0 #000,
-    0 0 8px rgb(210 162 83 / 0.25);
-  box-shadow: inset 0 1px 0 rgb(255 220 150 / 0.25);
+    0 0 10px rgb(210 162 83 / 0.22);
+}
+.panel-rule {
+  flex: 1;
+  min-width: 1.5rem;
+  height: 9px;
+  align-self: center;
+  background:
+    radial-gradient(circle, #c99a52 0 2px, transparent 2.5px) left center / 9px 9px no-repeat,
+    linear-gradient(90deg, #8a5f2a, rgb(122 82 38 / 0.35) 60%, transparent) 10px center / calc(100% - 10px) 1px no-repeat;
+}
+
+/* A cast-bronze medallion that holds a class emblem (ui/Emblem.tsx). */
+.medallion {
+  color: #f0cf86;
+  background:
+    radial-gradient(circle at 50% 38%, #3a2a1b, #1a120c 70%) padding-box,
+    linear-gradient(150deg, #f2d28c, #a8783a 35%, #5a3d1c 70%, #c99a52) border-box;
+  border: 3px solid transparent;
+  box-shadow:
+    inset 0 2px 8px rgb(0 0 0 / 0.8),
+    0 0 0 1px rgb(0 0 0 / 0.7),
+    0 4px 14px rgb(0 0 0 / 0.55),
+    0 0 18px rgb(210 162 83 / 0.12);
+}
+.medallion svg {
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.8));
+}
+
+/* Track bars (HP, Focus): a sunk groove with a lit, glassy fill. */
+.track {
+  background: linear-gradient(180deg, #0a0705, #1a130e);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.9),
+    0 1px 0 rgb(255 220 150 / 0.06);
+}
+.track-fill {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
 }
 
 /* Small boxes inside a panel (stat tiles, list cards) are sunk into the stone.
@@ -163,6 +197,12 @@ body {
   top: -7px;
 }
 /* The open tab is marked by a small bronze lamp-flame above its label. */
+.tab-btn[aria-current='page'] {
+  background: radial-gradient(ellipse at 50% 30%, rgb(210 162 83 / 0.16), transparent 70%);
+}
+.tab-btn[aria-current='page'] > span:first-child {
+  text-shadow: 0 0 10px rgb(230 189 110 / 0.55);
+}
 .tab-btn[aria-current='page']::before {
   content: '';
   position: absolute;
