@@ -193,6 +193,17 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
             >
               Rename
             </Button>
+            <Button
+              small
+              tone="danger"
+              onClick={() => {
+                if (confirm(`Remove ${c.name} from the party? Their player goes back to making a character. The character is kept, so the player can take it back later with its PIN.`)) {
+                  void send('character:remove', { characterId: c.id }).then((r) => check(r, `${c.name} left the party.`));
+                }
+              }}
+            >
+              Remove from party
+            </Button>
             <select
               value={c.status}
               onChange={(e) => void send('character:set', { characterId: c.id, field: 'status', value: e.target.value }).then((r) => check(r))}

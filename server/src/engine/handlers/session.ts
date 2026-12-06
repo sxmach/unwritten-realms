@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { ANCESTRIES, ATTRIBUTE_KEYS, CLASSES, ORIGINS, SKILL_KEYS } from '@ur/shared/content';
 import { isStandardArray, isValidPointBuy } from '@ur/shared/rules';
 import type { Player } from '@ur/shared/types';
-import { buildCharacter, character, newPin, newSessionCode, pinHash, sha256 } from '../helpers.ts';
+import { buildCharacter, character, newPin, newSessionCode, pinHash, releaseCharacter, sha256 } from '../helpers.ts';
 import { fail } from '../tx.ts';
 import type { HandlerMap } from './types.ts';
 
@@ -42,7 +42,16 @@ export const sessionHandlers: HandlerMap = {
   'player:kick': (tx, { playerId }) => {
     const p = tx.s.players[playerId] ?? fail('No such player.');
     tx.set(['players', playerId, 'kicked'], true);
+    // Their character leaves the party too.
+    if (p.characterId) releaseCharacter(tx, p.characterId);
     tx.log(`${p.name} was removed from the table.`, { kind: 'public' }, 'system');
+  },
+
+  'character:remove': (tx, { characterId }) => {
+    const c = character(tx, characterId);
+    if (!c.ownerPlayerId) fail(`${c.name} is not in the party.`);
+    releaseCharacter(tx, c.id);
+    tx.log(`${c.name} leaves the party.`, { kind: 'public' }, 'system');
   },
 
   'player:resetPin': (tx, { characterId }) => {

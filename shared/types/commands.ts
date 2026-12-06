@@ -64,6 +64,7 @@ export const dmCommands = {
   'session:close': z.object({}),
   'player:kick': z.object({ playerId: id }),
   'player:resetPin': z.object({ characterId: id }),
+  'character:remove': z.object({ characterId: id }),
   'bot:add': z.object({}),
   'bot:remove': z.object({ playerId: id }),
   'charter:update': z.object({

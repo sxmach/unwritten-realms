@@ -76,7 +76,7 @@ export function SessionPanel({ view }: { view: DmView }) {
                 small
                 tone="quiet"
                 onClick={() => {
-                  if (confirm(`Remove ${p.name} from the table?`)) {
+                  if (confirm(`Remove ${p.name} from the table? Their character leaves the party too.`)) {
                     void send(p.isBot ? 'bot:remove' : 'player:kick', { playerId: p.id }).then((r) => check(r));
                   }
                 }}
@@ -89,8 +89,24 @@ export function SessionPanel({ view }: { view: DmView }) {
         {players.length === 0 && <li className="text-parchment-dim">Nobody yet. Show the QR code, or add a bot.</li>}
       </ul>
 
-      <details className="mt-4 text-sm">
-        <summary className="label cursor-pointer">Campaigns</summary>
+      <div className="rule my-4" />
+      {/* Starting over makes a fresh game. The old one is kept under "Saved games". */}
+      <Button
+        tone="ghost"
+        className="w-full"
+        onClick={() => {
+          const name = prompt(
+            'Start a new game. What should it be called?\n\nEveryone starts again with new characters. This game is kept under "Saved games", so you can go back to it.',
+            `Game ${view.campaigns.length + 1}`,
+          );
+          if (name?.trim()) void send('campaign:create', { name: name.trim().slice(0, 60) }).then((r) => check(r, 'New game started. Open a session so players can join.'));
+        }}
+      >
+        Start a new game
+      </Button>
+
+      <details className="mt-3 text-sm">
+        <summary className="label cursor-pointer">Saved games</summary>
         <ul className="mt-2 flex flex-col gap-1">
           {view.campaigns.map((c) => (
             <li key={c.id} className="flex items-center justify-between">
@@ -100,7 +116,7 @@ export function SessionPanel({ view }: { view: DmView }) {
                   small
                   tone="quiet"
                   onClick={() => {
-                    if (confirm(`Switch to ${c.name}? Players will need to rejoin.`)) void send('campaign:open', { campaignId: c.id }).then((r) => check(r));
+                    if (confirm(`Go back to ${c.name}? Players will need to rejoin.`)) void send('campaign:open', { campaignId: c.id }).then((r) => check(r));
                   }}
                 >
                   Open
@@ -113,10 +129,10 @@ export function SessionPanel({ view }: { view: DmView }) {
           className="mt-2 flex gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (check(await send('campaign:create', { name: newCampaign.trim() }), 'New campaign started.')) setNewCampaign('');
+            if (check(await send('campaign:create', { name: newCampaign.trim() }), 'New game started.')) setNewCampaign('');
           }}
         >
-          <input value={newCampaign} onChange={(e) => setNewCampaign(e.target.value)} placeholder="New campaign name" className="flex-1 py-1" />
+          <input value={newCampaign} onChange={(e) => setNewCampaign(e.target.value)} placeholder="New game name" className="flex-1 py-1" />
           <Button small type="submit" disabled={!newCampaign.trim()}>
             Create
           </Button>

@@ -4,7 +4,7 @@
 
 import { CLASSES, CLASS_KEYS, ORIGIN_KEYS, ORIGINS, ATTRIBUTE_KEYS, type AttributeKey } from '@ur/shared/content';
 import { STANDARD_ARRAY } from '@ur/shared/rules';
-import { buildCharacter } from '../helpers.ts';
+import { buildCharacter, releaseCharacter } from '../helpers.ts';
 import { fail } from '../tx.ts';
 import type { HandlerMap } from './types.ts';
 
@@ -48,13 +48,7 @@ export const botHandlers: HandlerMap = {
     const p = tx.s.players[playerId] ?? fail('No such bot.');
     if (!p.isBot) fail('That is a real player. Use Kick instead.');
     tx.set(['players', playerId, 'kicked'], true);
-    if (p.characterId) {
-      // Take the bot's character out of any fight.
-      for (const cb of Object.values(tx.s.combat.combatants)) {
-        if (cb.characterId === p.characterId) tx.set(['combat', 'combatants', cb.id, 'defeated'], true);
-      }
-      tx.set(['characters', p.characterId, 'ownerPlayerId'], null);
-    }
+    if (p.characterId) releaseCharacter(tx, p.characterId);
     tx.log(`${p.name} leaves the table.`, { kind: 'public' }, 'system');
   },
 };

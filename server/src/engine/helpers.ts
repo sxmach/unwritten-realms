@@ -49,6 +49,24 @@ export function ownerOnly(c: Character): Visibility {
   return c.ownerPlayerId ? { kind: 'players', playerIds: [c.ownerPlayerId] } : { kind: 'dm' };
 }
 
+/**
+ * Take a character out of the party: out of any fight, and no longer anyone's.
+ * The character isn't deleted, so its player can take it back later with its PIN.
+ */
+export function releaseCharacter(tx: Tx, characterId: string) {
+  const c = tx.s.characters[characterId];
+  if (!c) return;
+  for (const cb of Object.values(tx.s.combat.combatants)) {
+    if (cb.characterId === c.id) tx.set(['combat', 'combatants', cb.id, 'defeated'], true);
+  }
+  for (const id of Object.keys(tx.s.rollRequests)) {
+    if (tx.s.rollRequests[id]!.characterId === c.id) tx.delete(['rollRequests', id]);
+  }
+  const owner = c.ownerPlayerId ? tx.s.players[c.ownerPlayerId] : undefined;
+  if (owner && owner.characterId === c.id) tx.set(['players', owner.id, 'characterId'], null);
+  tx.set(['characters', c.id, 'ownerPlayerId'], null);
+}
+
 /** Lose HP. At 0 HP a character falls, takes an injury and starts dying (GDD Decision 38). */
 export function damageCharacter(tx: Tx, c: Character, amount: number, source: string) {
   if (amount <= 0) return;

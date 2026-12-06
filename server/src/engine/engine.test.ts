@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { useAllExtras } from './testkit.ts';
 import { Game } from './game.ts';
 import { makeGame } from './testkit.ts';
+import { dmCommands } from '@ur/shared/types';
 import { CommandError } from './tx.ts';
 
 // These tests cover the full game, so every optional extra is switched on here.
@@ -59,6 +60,34 @@ describe('joining and characters', () => {
     t.as(newDevice, 'character:claim', { characterId: a.characterId, pin: a.pin });
     expect(t.game.state.characters[a.characterId]!.ownerPlayerId).toBe(newDevice);
     expect(t.game.state.players[a.playerId]!.characterId).toBeNull();
+  });
+});
+
+describe('leaving the party', () => {
+  it('kicking a player takes their character out of the party', () => {
+    const t = makeGame();
+    const a = t.join('Asha');
+    t.dm('player:kick', { playerId: a.playerId });
+    expect(t.game.state.characters[a.characterId]!.ownerPlayerId).toBeNull();
+    expect(t.game.state.players[a.playerId]!.characterId).toBeNull();
+  });
+
+  it('the DM can remove a character; the player makes a new one or takes it back with the PIN', () => {
+    const t = makeGame();
+    const a = t.join('Asha');
+    t.dm('roll:request', { characterIds: [a.characterId], kind: 'skill', key: 'stealth', dc: 10, mode: 'routine', advantage: 'none', secret: false, reason: '' });
+    t.dm('character:remove', { characterId: a.characterId });
+    expect(t.game.state.characters[a.characterId]!.ownerPlayerId).toBeNull();
+    expect(t.game.state.players[a.playerId]!.characterId).toBeNull();
+    expect(Object.keys(t.game.state.rollRequests)).toHaveLength(0); // no roll left waiting for them
+    expect(() => t.dm('character:remove', { characterId: a.characterId })).toThrow(/not in the party/);
+    t.as(a.playerId, 'character:claim', { characterId: a.characterId, pin: a.pin });
+    expect(t.game.state.characters[a.characterId]!.ownerPlayerId).toBe(a.playerId);
+  });
+
+  it('removing a character is a DM-only command', () => {
+    // Sockets refuse anything in dmCommands unless the sender signed in as the DM.
+    expect('character:remove' in dmCommands).toBe(true);
   });
 });
 
