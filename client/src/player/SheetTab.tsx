@@ -1,6 +1,6 @@
 // The character sheet: the phone's home screen (GDD Decision 08).
 
-import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, ORIGINS, SKILLS } from '@ur/shared/content';
+import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, EXTRAS, ORIGINS, SKILLS, abilityAvailable } from '@ur/shared/content';
 import { EXHAUSTION_EFFECTS, attributeModifier, deriveSheet, skillModifier } from '@ur/shared/rules';
 import { useState } from 'react';
 import type { CharacterSheet } from '@ur/shared/types';
@@ -20,7 +20,8 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
   // The skill list starts short (trained or practising skills), so the sheet
   // isn't a wall of eighteen rows. "Show all" opens the full list.
   const [allSkills, setAllSkills] = useState(false);
-  const best = Object.values(SKILLS).filter((s) => c.skills.includes(s.key) || (c.practiceMarks[s.key] ?? 0) > 0);
+  const best = Object.values(SKILLS).filter((s) => c.skills.includes(s.key) || (EXTRAS.practice && (c.practiceMarks[s.key] ?? 0) > 0));
+  const abilities = (cls?.abilities ?? []).filter(abilityAvailable);
   const skillsShown = allSkills || best.length === 0 ? Object.values(SKILLS) : best;
   return (
     <div className="flex flex-col gap-6">
@@ -64,7 +65,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
             </div>
             <Bar value={c.hp} max={d.hpMaxNow} />
           </div>
-          {c.focusMax > 0 && (
+          {EXTRAS.focus && c.focusMax > 0 && (
             <div>
               <div className="mb-1 flex justify-between text-sm">
                 <span className="label">Focus</span>
@@ -75,19 +76,23 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
               <Bar value={c.focus} max={c.focusMax} tone="indigo" />
             </div>
           )}
-          <div className="flex items-center justify-between">
-            <span className="label">Exhaustion</span>
-            <Pips value={c.exhaustion} max={6} label="Exhaustion" />
-          </div>
-          {c.exhaustion > 0 && <p className="text-xs text-parchment-dim">{EXHAUSTION_EFFECTS.slice(0, c.exhaustion).join(' · ')}</p>}
-          <div className="flex items-center justify-between">
-            <span className="label">Corruption</span>
-            <Pips value={c.corruption} max={10} tone="vermilion" label="Corruption" />
-          </div>
+          {EXTRAS.exhaustion && (
+            <div className="flex items-center justify-between">
+              <span className="label">Exhaustion</span>
+              <Pips value={c.exhaustion} max={6} label="Exhaustion" />
+            </div>
+          )}
+          {EXTRAS.exhaustion && c.exhaustion > 0 && <p className="text-xs text-parchment-dim">{EXHAUSTION_EFFECTS.slice(0, c.exhaustion).join(' · ')}</p>}
+          {EXTRAS.corruption && (
+            <div className="flex items-center justify-between">
+              <span className="label">Corruption</span>
+              <Pips value={c.corruption} max={10} tone="vermilion" label="Corruption" />
+            </div>
+          )}
           {d.burdened && <p className="text-xs text-vermilion-text">Burdened: speed halved, 1 exhaustion per day of travel.</p>}
         </div>
 
-        {c.injuries.length > 0 && (
+        {EXTRAS.injuries && c.injuries.length > 0 && (
           <div className="mt-3">
             <p className="label mb-1">Injuries</p>
             <ul className="flex flex-col gap-1 text-sm">
@@ -125,7 +130,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
                   <span className={`mr-1.5 inline-block h-2 w-2 rotate-45 border ${prof ? 'border-gold bg-gold' : 'border-parchment-faint'}`} />
                   {s.name}
                   {c.expertise.includes(s.key) && <span className="ml-1 text-gold">★</span>}
-                  {!prof && marks > 0 && <span className="ml-1 text-xs text-ember">{'•'.repeat(marks)}</span>}
+                  {EXTRAS.practice && !prof && marks > 0 && <span className="ml-1 text-xs text-ember">{'•'.repeat(marks)}</span>}
                 </span>
                 <span className="tabular-nums">{signed(skillModifier(c, s.key))}</span>
               </li>
@@ -135,19 +140,21 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
         <button type="button" className="mt-2 min-h-8 text-sm text-gold underline decoration-gold/40 underline-offset-4" onClick={() => setAllSkills(!allSkills)}>
           {allSkills ? 'Show only your best skills' : `Show all ${Object.keys(SKILLS).length} skills`}
         </button>
-        <p className="mt-1 text-xs text-parchment-faint">• practice marks: three become proficiency at your next long rest.</p>
+        {EXTRAS.practice && <p className="mt-1 text-xs text-parchment-faint">• practice marks: three become proficiency at your next long rest.</p>}
       </Panel>
 
-      {cls && cls.abilities.length > 0 && (
+      {abilities.length > 0 && (
         <Panel title="Abilities">
           <ul className="flex flex-col gap-2">
-            {cls.abilities.map((a) => (
+            {abilities.map((a) => (
               <li key={a.key} className="rounded border border-gold-dim/30 p-2">
                 <div className="flex justify-between">
                   <span className="font-serif">{a.name}</span>
-                  <span className="text-xs text-parchment-dim">
-                    {a.corruptionCost ? `${a.corruptionCost} Corruption` : a.focusCost ? `${a.focusCost} Focus` : 'free'}
-                  </span>
+                  {EXTRAS.focus && (
+                    <span className="text-xs text-parchment-dim">
+                      {a.corruptionCost ? `${a.corruptionCost} Corruption` : a.focusCost ? `${a.focusCost} Focus` : 'free'}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm text-parchment-dim">{a.text}</p>
               </li>
@@ -157,6 +164,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
         </Panel>
       )}
 
+      {(c.look || c.bond || c.fear || c.secret || EXTRAS.favours) && (
       <Panel title="Who you are">
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           {c.look && (
@@ -177,8 +185,12 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
               <dd>{c.fear}</dd>
             </>
           )}
-          <dt className="label pt-0.5">Contact</dt>
-          <dd>{c.contact}</dd>
+          {EXTRAS.favours && (
+            <>
+              <dt className="label pt-0.5">Contact</dt>
+              <dd>{c.contact}</dd>
+            </>
+          )}
           {c.secret && (
             <>
               <dt className="label pt-0.5 text-indigo">Secret</dt>
@@ -187,6 +199,7 @@ export function SheetTab({ c }: { c: CharacterSheet }) {
           )}
         </dl>
       </Panel>
+      )}
     </div>
   );
 }

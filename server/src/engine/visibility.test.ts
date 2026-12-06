@@ -3,8 +3,12 @@
 // that would be sent over the network for the secret text.
 
 import { describe, expect, it } from 'vitest';
-import { makeGame } from './testkit.ts';
+import { makeGame, useAllExtras } from './testkit.ts';
 import { dmView, playerView, type ViewContext } from './visibility.ts';
+
+// These tests cover the full game, so every optional extra is switched on here.
+// The simple game (extras off, the current default) is tested in simple.test.ts.
+useAllExtras();
 
 const ctx: ViewContext = { connectedPlayerIds: new Set(), joinUrl: 'http://x/play', qrDataUrl: '', campaigns: [] };
 

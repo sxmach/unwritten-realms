@@ -1,6 +1,7 @@
 // The session log / journal: newest at the bottom, auto-scrolling.
 
 import { useLayoutEffect, useRef } from 'react';
+import { EXTRAS } from '@ur/shared/content';
 import { formatDate } from '@ur/shared/rules';
 import type { LogEntry } from '@ur/shared/types';
 
@@ -32,7 +33,7 @@ export function LogList({ log, showVisibility, className = 'max-h-96' }: { log: 
       <ul className="flex flex-col gap-1.5">
         {log.map((e) => {
           const day = formatDate(e.gameMinutes).split(' · ')[0]!;
-          const header = day !== lastDay;
+          const header = EXTRAS.calendar && day !== lastDay;
           lastDay = day;
           return (
             <li key={e.id}>

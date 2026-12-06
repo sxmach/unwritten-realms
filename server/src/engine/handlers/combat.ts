@@ -1,7 +1,7 @@
 // Tactical combat (GDD Decisions 14, 35, 36): initiative, turns with
 // Move / Action / Minor / Reaction, attacks against AC, damage, crits, conditions.
 
-import { CONDITIONS, ENEMIES } from '@ur/shared/content';
+import { CONDITIONS, ENEMIES, EXTRAS } from '@ur/shared/content';
 import {
   BASE_SPEED,
   combineAdvantage,
@@ -188,7 +188,7 @@ function attack(
   } else {
     const hp = Math.max(0, target.hp - damage);
     tx.set([...C, 'combatants', target.id, 'hp'], hp);
-    if (result.critical) tx.log(`${target.name} is badly wounded by the critical hit.`, { kind: 'public' }, 'combat');
+    if (result.critical && EXTRAS.injuries) tx.log(`${target.name} is badly wounded by the critical hit.`, { kind: 'public' }, 'combat');
     if (hp === 0) {
       tx.set([...C, 'combatants', target.id, 'defeated'], true);
       tx.log(`${target.name} is defeated.`, { kind: 'public' }, 'combat');
@@ -324,7 +324,7 @@ export const combatHandlers: HandlerMap = {
     }
     const weapon = weaponOptions(c).find((w) => w.lineId === inventoryLineId) ?? fail('Ready that weapon first.');
     if (gridDistance(cb, target) > weapon.range) fail(`${target.name} is out of reach (${weapon.range} square${weapon.range > 1 ? 's' : ''}).`);
-    const advantage = combineAdvantage([exhaustionState(c.exhaustion).attackSaveDisadvantage ? 'disadvantage' : 'none']);
+    const advantage = combineAdvantage([exhaustionState(EXTRAS.exhaustion ? c.exhaustion : 0).attackSaveDisadvantage ? 'disadvantage' : 'none']);
     tx.set([...C, 'combatants', cb.id, 'actionUsed'], true);
     attack(tx, { name: c.name, characterId: c.id }, target, weapon, advantage);
   },

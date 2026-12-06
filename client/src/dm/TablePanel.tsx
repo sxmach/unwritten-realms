@@ -2,7 +2,7 @@
 // and recent results (where a risky "success at a cost" gets its cost picked).
 
 import { useState } from 'react';
-import { ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, COST_LIBRARY, SKILLS, SKILL_KEYS } from '@ur/shared/content';
+import { ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, COST_LIBRARY, EXTRAS, SKILLS, SKILL_KEYS } from '@ur/shared/content';
 import { DC_SCALE } from '@ur/shared/rules';
 import type { ActionSubmission, DmView, RollResult } from '@ur/shared/types';
 import { Button, OutcomeTag, Panel, signed } from '../ui/kit.tsx';
@@ -53,10 +53,12 @@ function DcModeAdv({ dc, setDc, mode, setMode, adv, setAdv }: { dc: number; setD
           </option>
         ))}
       </select>
-      <select value={mode} onChange={(e) => setMode(e.target.value as Mode)} className="py-1" aria-label="Check type">
-        <option value="routine">Routine</option>
-        <option value="risky">Risky (graded)</option>
-      </select>
+      {EXTRAS.gradedResults && (
+        <select value={mode} onChange={(e) => setMode(e.target.value as Mode)} className="py-1" aria-label="Check type">
+          <option value="routine">Routine</option>
+          <option value="risky">Risky (graded)</option>
+        </select>
+      )}
       <select value={adv} onChange={(e) => setAdv(e.target.value as Adv)} className="py-1" aria-label="Advantage">
         <option value="none">Straight</option>
         <option value="advantage">Advantage</option>
@@ -69,7 +71,7 @@ function DcModeAdv({ dc, setDc, mode, setMode, adv, setAdv }: { dc: number; setD
 function ActionCard({ a, view }: { a: ActionSubmission; view: DmView }) {
   const [pick, setPick] = useState(guessCheck(a.kind));
   const [dc, setDc] = useState(15);
-  const [mode, setMode] = useState<Mode>('risky');
+  const [mode, setMode] = useState<Mode>(EXTRAS.gradedResults ? 'risky' : 'routine');
   const [adv, setAdv] = useState<Adv>('none');
   const [note, setNote] = useState('');
   const who = view.characters.find((c) => c.id === a.characterId);
@@ -202,9 +204,11 @@ export function TablePanel({ view }: { view: DmView }) {
           <DcModeAdv dc={dc} setDc={setDc} mode={mode} setMode={setMode} adv={adv} setAdv={setAdv} />
           <div className="flex items-center gap-2">
             <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why (only you see this)" className="min-w-0 flex-1 py-1 text-sm" />
-            <label className="flex items-center gap-1 text-sm">
-              <input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Secret
-            </label>
+            {EXTRAS.secretsAndVeils && (
+              <label className="flex items-center gap-1 text-sm">
+                <input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> Secret
+              </label>
+            )}
           </div>
           <Button disabled={pcs.length === 0} onClick={() => void ask()}>
             Ask for the roll

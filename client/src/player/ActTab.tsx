@@ -2,7 +2,7 @@
 // (GDD Decisions 09, 42), and in a tactical fight the grid and turn controls.
 
 import { useMemo, useState } from 'react';
-import { CLASSES, MINOR_ACTIONS, STANDARD_ACTIONS } from '@ur/shared/content';
+import { CLASSES, EXTRAS, MINOR_ACTIONS, STANDARD_ACTIONS, abilityAvailable } from '@ur/shared/content';
 import { deriveSheet, gridDistance, reachableSquares, weaponOptions } from '@ur/shared/rules';
 import type { Combatant, PlayerView } from '@ur/shared/types';
 import { CombatGrid, TurnOrder } from '../ui/CombatGrid.tsx';
@@ -156,7 +156,7 @@ export function ActTab({ view }: { view: PlayerView }) {
   const [target, setTarget] = useState('');
   const [busy, setBusy] = useState(false);
   const [showKinds, setShowKinds] = useState(false);
-  const abilities = CLASSES[c.classKey]?.abilities ?? [];
+  const abilities = (CLASSES[c.classKey]?.abilities ?? []).filter(abilityAvailable);
   const fighting = view.combat.active && view.scene.mode === 'tactical';
   const gone = c.status === 'dead' || c.status === 'consumed';
 
@@ -224,10 +224,12 @@ export function ActTab({ view }: { view: PlayerView }) {
             )}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={secret} disabled={!view.charter.secretActions} onChange={(e) => setSecret(e.target.checked)} className="h-5 w-5" />
-              Secret (only the DM sees it)
-            </label>
+            {EXTRAS.secretsAndVeils && (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={secret} disabled={!view.charter.secretActions} onChange={(e) => setSecret(e.target.checked)} className="h-5 w-5" />
+                Secret (only the DM sees it)
+              </label>
+            )}
             {view.party.length > 0 && (
               <select value={target} onChange={(e) => setTarget(e.target.value)} className="py-1 text-sm" aria-label="Target">
                 <option value="">No target</option>

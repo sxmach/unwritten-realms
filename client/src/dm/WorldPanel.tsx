@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { formatDate } from '@ur/shared/rules';
+import { EXTRAS } from '@ur/shared/content';
 import type { DmView } from '@ur/shared/types';
 import { Button, Panel } from '../ui/kit.tsx';
 import { MapView } from '../ui/MapView.tsx';
@@ -24,7 +25,7 @@ export function ScenePanel({ view }: { view: DmView }) {
   }, [view.scene.title, view.scene.narration, view.scene.dmNotes]);
 
   return (
-    <Panel tour="scene" title="Scene" right={<span className="text-xs text-parchment-dim">{formatDate(view.gameMinutes)}</span>}>
+    <Panel tour="scene" title="Scene" right={EXTRAS.calendar && <span className="text-xs text-parchment-dim">{formatDate(view.gameMinutes)}</span>}>
       <div className="flex flex-col gap-2">
         {/* Labels above each box (not only placeholders) so it's clear, even once
             filled in, which text the players see and which only the DM sees. */}
@@ -70,6 +71,8 @@ export function ScenePanel({ view }: { view: DmView }) {
         </Button>
       </div>
 
+      {EXTRAS.calendar && (
+        <>
       <div className="rule my-3" />
       <p className="label mb-1">Time</p>
       <div className="flex flex-wrap gap-1">
@@ -85,6 +88,8 @@ export function ScenePanel({ view }: { view: DmView }) {
           </Button>
         ))}
       </div>
+        </>
+      )}
     </Panel>
   );
 }
@@ -131,7 +136,7 @@ export function StoryPanel({ view }: { view: DmView }) {
   const pcs = view.characters.filter((c) => c.ownerPlayerId);
 
   return (
-    <Panel tour="story" title="Quests and favours" fold="dm-story">
+    <Panel tour="story" title={EXTRAS.favours ? 'Quests and favours' : 'Quests'} fold="dm-story">
       <ul className="mb-2 flex flex-col gap-1 text-sm">
         {view.quests.map((q) => (
           <li key={q.id}>
@@ -162,6 +167,8 @@ export function StoryPanel({ view }: { view: DmView }) {
         </Button>
       </div>
 
+      {EXTRAS.favours && (
+        <>
       <div className="rule my-3" />
       <ul className="mb-2 flex flex-col gap-1 text-sm">
         {view.favours.map((f) => (
@@ -194,6 +201,8 @@ export function StoryPanel({ view }: { view: DmView }) {
           Add
         </Button>
       </div>
+        </>
+      )}
     </Panel>
   );
 }
@@ -225,13 +234,22 @@ export function CharterPanel({ view }: { view: DmView }) {
           <option value="consent">With consent</option>
           <option value="open">Open</option>
         </select>
-        <span className="label">Secret actions</span>
-        <input type="checkbox" checked={ch.secretActions} onChange={(e) => save({ secretActions: e.target.checked })} className="justify-self-start" />
-        <span className="label">Physical dice</span>
-        <input type="checkbox" checked={ch.physicalDice} onChange={(e) => save({ physicalDice: e.target.checked })} className="justify-self-start" />
+        {EXTRAS.secretsAndVeils && (
+          <>
+            <span className="label">Secret actions</span>
+            <input type="checkbox" checked={ch.secretActions} onChange={(e) => save({ secretActions: e.target.checked })} className="justify-self-start" />
+          </>
+        )}
+        {EXTRAS.physicalDice && (
+          <>
+            <span className="label">Physical dice</span>
+            <input type="checkbox" checked={ch.physicalDice} onChange={(e) => save({ physicalDice: e.target.checked })} className="justify-self-start" />
+          </>
+        )}
         <span className="label">Rare ancestries</span>
         <input type="checkbox" checked={ch.rareAncestries} onChange={(e) => save({ rareAncestries: e.target.checked })} className="justify-self-start" />
       </div>
+      {EXTRAS.secretsAndVeils && (
       <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
         <label>
           <span className="label">Lines (never)</span>
@@ -242,10 +260,13 @@ export function CharterPanel({ view }: { view: DmView }) {
           <textarea value={veils} onChange={(e) => setVeils(e.target.value)} rows={3} className="w-full" placeholder="One per line" />
         </label>
       </div>
+      )}
       <div className="mt-2 flex gap-2">
-        <Button small tone="ghost" onClick={() => save({})}>
-          Save lines and veils
-        </Button>
+        {EXTRAS.secretsAndVeils && (
+          <Button small tone="ghost" onClick={() => save({})}>
+            Save lines and veils
+          </Button>
+        )}
         {!ch.confirmed && (
           <Button small onClick={() => save({ confirmed: true })}>
             Confirm the charter

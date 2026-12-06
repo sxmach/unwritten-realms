@@ -1,5 +1,6 @@
 // The Bag tab: slot-based inventory (GDD Decision 40) and money (Decision 41).
 
+import { EXTRAS } from '@ur/shared/content';
 import { deriveSheet, itemFor, slotsForLine } from '@ur/shared/rules';
 import type { CharacterSheet } from '@ur/shared/types';
 import { Bar, Button, Panel } from '../ui/kit.tsx';
@@ -10,7 +11,7 @@ export function BagTab({ c }: { c: CharacterSheet }) {
   const d = deriveSheet(c);
   return (
     <div className="flex flex-col gap-6">
-      <Panel title="Carrying" right={<span className={`text-sm tabular-nums ${d.burdened ? 'text-vermilion-text' : 'text-parchment-dim'}`}>{d.slotsUsed} / {d.slotsMax} slots</span>}>
+      <Panel title="Carrying" right={EXTRAS.burden && <span className={`text-sm tabular-nums ${d.burdened ? 'text-vermilion-text' : 'text-parchment-dim'}`}>{d.slotsUsed} / {d.slotsMax} slots</span>}>
         <Bar value={d.slotsMax - d.slotsUsed} max={d.slotsMax} />
         {d.burdened && <p className="mt-2 text-sm text-vermilion-text">Burdened: speed halved, and 1 exhaustion per day of travel.</p>}
         <ul className="mt-3 flex flex-col divide-y divide-gold-dim/20">

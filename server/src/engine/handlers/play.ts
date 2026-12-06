@@ -1,6 +1,6 @@
 // Rolls, actions, harm and healing, rest, inventory, XP and the world.
 
-import { ATTRIBUTES, CLASSES, ITEMS, SKILLS, type AttributeKey } from '@ur/shared/content';
+import { ATTRIBUTES, CLASSES, EXTRAS, ITEMS, SKILLS, abilityAvailable, type AttributeKey } from '@ur/shared/content';
 import {
   OUTCOME_LABEL,
   REST_MINUTES,
@@ -63,9 +63,18 @@ export function createRollRequest(
   return req;
 }
 
+/** Simple game: every check is pass or fail, so a risky check is treated as routine. */
+function checkMode<M extends string>(mode: M): M | 'routine' {
+  return mode === 'risky' && !EXTRAS.gradedResults ? 'routine' : mode;
+}
+
+function physicalDiceOn(tx: Tx): boolean {
+  return EXTRAS.physicalDice && tx.s.charter.physicalDice;
+}
+
 /** Work out the modifier and advantage for a requested roll. */
 function rollSetup(c: Character, req: RollRequest): { modifier: number; advantage: Advantage } {
-  const ex = exhaustionState(c.exhaustion);
+  const ex = exhaustionState(EXTRAS.exhaustion ? c.exhaustion : 0);
   const extra: Advantage[] = [];
   let modifier = 0;
   if (req.kind === 'skill') {
@@ -89,7 +98,7 @@ function pushResult(tx: Tx, result: RollResult) {
 /** Resolve a roll request with server dice (or a player-entered number when physical dice are on). */
 export function performRoll(tx: Tx, req: RollRequest, entered?: number) {
   const c = character(tx, req.characterId);
-  const playerEntered = entered !== undefined && tx.s.charter.physicalDice && !c.isBot;
+  const playerEntered = entered !== undefined && physicalDiceOn(tx) && !c.isBot;
   tx.delete(['rollRequests', req.id]);
 
   if (req.kind === 'death') {
@@ -147,7 +156,7 @@ export function performRoll(tx: Tx, req: RollRequest, entered?: number) {
   );
 
   // Practice: an untrained skill used on a risky check earns a mark, once per skill per session.
-  if (req.kind === 'skill' && req.mode === 'risky' && !c.skills.includes(req.key) && !c.markedThisSession.includes(req.key)) {
+  if (EXTRAS.practice && req.kind === 'skill' && req.mode === 'risky' && !c.skills.includes(req.key) && !c.markedThisSession.includes(req.key)) {
     tx.set(['characters', c.id, 'practiceMarks', req.key], (c.practiceMarks[req.key] ?? 0) + 1);
     tx.push(['characters', c.id, 'markedThisSession'], req.key);
     tx.log(`${c.name} earns a practice mark in ${SKILLS[req.key]?.name ?? req.key}.`, ownerOnly(c));
@@ -169,7 +178,7 @@ function payForAbility(tx: Tx, c: Character, kind: string) {
     changeCorruption(tx, c, ability.corruptionCost);
     tx.log(`Forbidden magic draws attention. DM: tick a nearby spirit's or faction's clock, or roll for something arriving.`, { kind: 'dm' });
   }
-  if (ability.focusCost > 0) {
+  if (EXTRAS.focus && ability.focusCost > 0) {
     const pay = Math.min(c.focus, ability.focusCost);
     tx.set(['characters', c.id, 'focus'], c.focus - pay);
     const exhaustion = overcastExhaustion(ability.focusCost, pay);
@@ -206,7 +215,7 @@ export const playHandlers: HandlerMap = {
     for (const id of input.characterIds) {
       const c = character(tx, id);
       createRollRequest(tx, c, {
-        kind: input.kind, key: input.key, dc: input.dc, mode: input.mode, advantage: input.advantage,
+        kind: input.kind, key: input.key, dc: input.dc, mode: checkMode(input.mode), advantage: input.advantage,
         secret: input.secret, reason: input.reason, actionId: null,
       });
     }
@@ -223,7 +232,7 @@ export const playHandlers: HandlerMap = {
     const req = tx.s.rollRequests[requestId] ?? fail('That roll is no longer pending.');
     const c = character(tx, req.characterId);
     if (tx.playerId && c.ownerPlayerId !== tx.playerId) fail('That roll is not yours.');
-    if (entered !== undefined && !tx.s.charter.physicalDice) fail('Physical dice are not allowed in this campaign.');
+    if (entered !== undefined && !physicalDiceOn(tx)) fail('Physical dice are not allowed in this campaign.');
     performRoll(tx, req, entered);
   },
 
@@ -265,10 +274,10 @@ export const playHandlers: HandlerMap = {
     const pid = tx.playerId!;
     const c = myCharacter(tx);
     if (c.status === 'dead' || c.status === 'consumed') fail(`${c.name} can no longer act.`);
-    if (input.secret && !tx.s.charter.secretActions) fail('Secret actions are switched off in the table charter.');
+    if (input.secret && !(EXTRAS.secretsAndVeils && tx.s.charter.secretActions)) fail('Secret actions are switched off in the table charter.');
     if (input.kind.startsWith('ability:')) {
       const ability = CLASSES[c.classKey]?.abilities.find((a) => a.key === input.kind.slice(8));
-      if (!ability) fail('Your class does not have that ability.');
+      if (!ability || !abilityAvailable(ability)) fail('Your class does not have that ability.');
     }
     if (input.targetCharacterId) {
       const target = character(tx, input.targetCharacterId);
@@ -299,7 +308,7 @@ export const playHandlers: HandlerMap = {
     const c = character(tx, a.characterId);
     payForAbility(tx, c, a.kind);
     tx.set(['actions', actionId, 'status'], 'awaiting-roll');
-    createRollRequest(tx, c, { kind, key, dc, mode, advantage, secret: a.secret, reason: a.text, actionId });
+    createRollRequest(tx, c, { kind, key, dc, mode: checkMode(mode), advantage, secret: a.secret, reason: a.text, actionId });
   },
 
   'action:resolveNoRoll': (tx, { actionId, outcome }) => {
@@ -438,7 +447,7 @@ export const playHandlers: HandlerMap = {
       tx.log(`${c.name} spends ${rolls.length} recovery ${rolls.length === 1 ? 'die' : 'dice'} and rests.`, ownerOnly(c));
     }
     tx.set(['gameMinutes'], tx.s.gameMinutes + REST_MINUTES.short);
-    tx.log(`A short rest. It is now ${formatDate(tx.s.gameMinutes)}.`);
+    tx.log(EXTRAS.calendar ? `A short rest. It is now ${formatDate(tx.s.gameMinutes)}.` : 'A short rest.');
   },
 
   'rest:long': (tx, { characterIds, safe }) => {
@@ -458,7 +467,7 @@ export const playHandlers: HandlerMap = {
       if (r.exhaustion !== c.exhaustion) changeExhaustion(tx, c, r.exhaustion - c.exhaustion);
       tx.set(['characters', c.id, 'humanRerollUsed'], false);
       // Three practice marks become proficiency at the next long rest.
-      for (const [skill, marks] of Object.entries(c.practiceMarks)) {
+      if (EXTRAS.practice) for (const [skill, marks] of Object.entries(c.practiceMarks)) {
         if (marks >= 3 && !c.skills.includes(skill)) {
           tx.push(['characters', c.id, 'skills'], skill);
           tx.set(['characters', c.id, 'practiceMarks', skill], 0);
@@ -467,7 +476,7 @@ export const playHandlers: HandlerMap = {
       }
     }
     tx.set(['gameMinutes'], tx.s.gameMinutes + REST_MINUTES.long);
-    tx.log(`A long rest. It is now ${formatDate(tx.s.gameMinutes)}. Injuries are not healed by rest alone.`);
+    tx.log(EXTRAS.calendar ? `A long rest. It is now ${formatDate(tx.s.gameMinutes)}.${EXTRAS.injuries ? ' Injuries are not healed by rest alone.' : ''}` : 'A long rest.');
     if (!safe) tx.log('Unsafe camp: the DM may interrupt the rest (chance set by the danger of the place).', { kind: 'dm' });
   },
 

@@ -2,7 +2,7 @@
 // (actions, rolls, combat) and the world (scene, map, story, log).
 
 import { useState } from 'react';
-import { DM_TOUR } from '@ur/shared/content';
+import { DM_TOUR, EXTRAS } from '@ur/shared/content';
 import { formatDate } from '@ur/shared/rules';
 import type { DmView } from '@ur/shared/types';
 import { DiceReveal } from '../ui/DiceReveal.tsx';
@@ -54,7 +54,7 @@ function Header({ view, onRules, onTour }: { view: DmView; onRules: () => void; 
           अनलिखे लोक
         </span>
         <span className="shrink-0 whitespace-nowrap font-serif">{view.campaignName}</span>
-        <span className="min-w-0 truncate text-sm text-parchment-dim">{formatDate(view.gameMinutes)}</span>
+        {EXTRAS.calendar && <span className="min-w-0 truncate text-sm text-parchment-dim">{formatDate(view.gameMinutes)}</span>}
         {view.combat.active && <span className="shrink-0 whitespace-nowrap rounded bg-vermilion/30 px-2 text-sm">Combat · round {view.combat.round || 'setup'}</span>}
       </div>
       <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">

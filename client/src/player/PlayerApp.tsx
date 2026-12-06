@@ -2,7 +2,7 @@
 // tap away in the bottom bar (GDD "Player interface").
 
 import { useEffect, useRef, useState } from 'react';
-import { CLASSES, PLAYER_TOUR } from '@ur/shared/content';
+import { CLASSES, EXTRAS, PLAYER_TOUR } from '@ur/shared/content';
 import { formatDate } from '@ur/shared/rules';
 import type { PlayerView } from '@ur/shared/types';
 import { DiceReveal } from '../ui/DiceReveal.tsx';
@@ -34,7 +34,7 @@ function RollPrompt({ view }: { view: PlayerView }) {
   const [entered, setEntered] = useState('');
   const [busy, setBusy] = useState(false);
   if (!req) return null;
-  const physical = view.charter.physicalDice;
+  const physical = EXTRAS.physicalDice && view.charter.physicalDice;
 
   async function roll(withNumber?: number) {
     setBusy(true);
@@ -49,7 +49,7 @@ function RollPrompt({ view }: { view: PlayerView }) {
       <p className="mt-1 text-parchment-dim">
         {req.kind === 'death'
           ? 'd20: 10 or higher succeeds. Three successes and you are stable; three failures and you die.'
-          : `DC ${req.dc} · ${req.mode === 'risky' ? 'Risky check (graded result)' : 'Routine check'}${req.advantage !== 'none' ? ` · ${req.advantage}` : ''}`}
+          : `DC ${req.dc} · ${req.mode === 'risky' ? 'Risky check (graded result)' : EXTRAS.gradedResults ? 'Routine check' : 'Pass or fail'}${req.advantage !== 'none' ? ` · ${req.advantage}` : ''}`}
       </p>
       {req.secret && <p className="mt-1 text-sm text-indigo">The DM is not saying why.</p>}
       <Button className="mt-5 w-full text-lg" disabled={busy} onClick={() => void roll()}>
@@ -253,7 +253,7 @@ export function PlayerApp() {
           <header data-tour="header" className="bar-top sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-2">
             <div className="min-w-0">
               <p className="truncate font-serif text-gold">{view.scene.title || view.campaignName}</p>
-              <p className="truncate text-[11px] text-parchment-faint">{formatDate(view.gameMinutes)}</p>
+              {EXTRAS.calendar && <p className="truncate text-[11px] text-parchment-faint">{formatDate(view.gameMinutes)}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button

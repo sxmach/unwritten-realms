@@ -3,6 +3,7 @@
 
 import { ATTRIBUTES, type AttributeKey } from '../content/attributes.ts';
 import { CLASSES } from '../content/classes.ts';
+import { EXTRAS } from '../content/extras.ts';
 import { ITEMS, type ItemInfo } from '../content/items.ts';
 import { SKILLS } from '../content/skills.ts';
 import type { CharacterSheet, InventoryLine } from '../types/state.ts';
@@ -34,8 +35,10 @@ export function deriveSheet(c: Sheet) {
   const shieldItem = equipped.map(itemFor).find((i) => i?.kind === 'shield');
   const slotsMax = inventorySlots(c.attributes.bala);
   const used = slotsUsed(c.inventory);
-  const burdened = used > slotsMax;
-  const speed = effectiveSpeed(burdened ? Math.floor(BASE_SPEED / 2) : BASE_SPEED, c.exhaustion);
+  // Switched-off extras (see content/extras.ts) have no effect on the numbers.
+  const burdened = EXTRAS.burden && used > slotsMax;
+  const exhaustion = EXTRAS.exhaustion ? c.exhaustion : 0;
+  const speed = effectiveSpeed(burdened ? Math.floor(BASE_SPEED / 2) : BASE_SPEED, exhaustion);
   const pb = proficiencyBonus(c.level);
 
   return {
@@ -49,7 +52,7 @@ export function deriveSheet(c: Sheet) {
     slotsUsed: used,
     burdened,
     speed,
-    hpMaxNow: effectiveHpMax(c.hpMax, c.exhaustion),
+    hpMaxNow: effectiveHpMax(c.hpMax, exhaustion),
     initiativeMod: mod('phurti'),
     classInfo: CLASSES[c.classKey],
   };

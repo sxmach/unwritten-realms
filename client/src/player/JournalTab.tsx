@@ -2,6 +2,7 @@
 // party, secret), plus the table charter and this player's private consent.
 
 import { useState } from 'react';
+import { EXTRAS } from '@ur/shared/content';
 import type { PlayerView } from '@ur/shared/types';
 import { Button, Panel } from '../ui/kit.tsx';
 import { LogList } from '../ui/LogList.tsx';
@@ -37,7 +38,7 @@ export function JournalTab({ view }: { view: PlayerView }) {
         </Panel>
       )}
 
-      {myFavours.length > 0 && (
+      {EXTRAS.favours && myFavours.length > 0 && (
         <Panel title="Favours owed">
           <ul className="flex flex-col gap-1 text-sm">
             {myFavours.map((f) => (
@@ -84,15 +85,19 @@ export function JournalTab({ view }: { view: PlayerView }) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt className="label pt-0.5">PvP</dt>
           <dd>{{ off: 'Off — no harming each other’s characters', consent: 'With consent', open: 'Open' }[view.charter.pvp]}</dd>
-          <dt className="label pt-0.5">Secrets</dt>
-          <dd>{view.charter.secretActions ? 'Secret actions on' : 'Secret actions off'}</dd>
-          {view.charter.lines.length > 0 && (
+          {EXTRAS.secretsAndVeils && (
+            <>
+              <dt className="label pt-0.5">Secrets</dt>
+              <dd>{view.charter.secretActions ? 'Secret actions on' : 'Secret actions off'}</dd>
+            </>
+          )}
+          {EXTRAS.secretsAndVeils && view.charter.lines.length > 0 && (
             <>
               <dt className="label pt-0.5">Lines</dt>
               <dd>{view.charter.lines.join(' · ')}</dd>
             </>
           )}
-          {view.charter.veils.length > 0 && (
+          {EXTRAS.secretsAndVeils && view.charter.veils.length > 0 && (
             <>
               <dt className="label pt-0.5">Veils</dt>
               <dd>{view.charter.veils.join(' · ')}</dd>

@@ -1,6 +1,13 @@
 // The in-app guide: the rules explained before play, and the "what is this
 // section?" tour of each screen. Every rule here comes from docs/GDD.md (the
 // section is named on each page). Edit the wording here, not in the components.
+//
+// While the optional extras are off (see extras.ts) the game is the simple
+// version, and pages and tour steps use their `simple` wording instead.
+
+import { EXTRAS } from './extras.ts';
+
+const SIMPLE = Object.values(EXTRAS).every((on) => !on);
 
 export interface GuideTable {
   head: string[];
@@ -17,9 +24,11 @@ export interface RulesPage {
   table?: GuideTable;
   /** Shown only on the DM console. */
   dmOnly?: boolean;
+  /** Replaces parts of the page in the simple game. */
+  simple?: Partial<Omit<RulesPage, 'key' | 'simple'>>;
 }
 
-export const RULES_PAGES: RulesPage[] = [
+const ALL_RULES_PAGES: RulesPage[] = [
   {
     key: 'welcome',
     title: 'How this game works',
@@ -35,6 +44,28 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'character',
+    simple: {
+      table: {
+        head: ['Attribute', 'Like', 'Used for'],
+        rows: [
+          ['बल Bala', 'Strength', 'Melee power, lifting, carrying'],
+          [
+            'फुर्ती Phurti',
+            'Dexterity',
+            'Agility, aim, stealth, initiative, defence',
+          ],
+          ['दम Dum', 'Constitution', 'HP, stamina, resisting poison'],
+          ['बुद्धि Buddhi', 'Intelligence', 'Lore, scripts, investigation'],
+          ['सूझ Soojh', 'Wisdom', 'Perception, insight, survival, spirits'],
+          ['प्रभाव Prabhav', 'Charisma', 'Persuasion, deception, bargaining'],
+        ],
+      },
+      bullets: [
+        'Ancestry gives traits, origin gives your past life (attribute bonuses and skills), and class gives your discipline.',
+        'Skills you are proficient in add your proficiency bonus: +2 at levels 1–4.',
+        'You also write one secret about your character. Only the DM ever sees it.',
+      ],
+    },
     title: 'Your character',
     intro:
       'Every character has six attributes. Each score gives a modifier: (score − 10) ÷ 2, rounded down. A 14 gives +2; an 8 gives −1. The modifier is what gets added to your rolls.',
@@ -77,6 +108,12 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'risky',
+    simple: {
+      table: undefined,
+      title: 'Pass or fail',
+      intro: 'Meet or beat the DC and you succeed. Miss it and you fail. A natural 20 is always an exceptional success, and a natural 1 is a mishap.',
+      bullets: undefined,
+    },
     title: 'Routine and risky checks',
     intro: 'A routine check is simply pass or fail. A natural 20 is an exceptional success; a natural 1 is a mishap. A risky check, which the DM marks, has graded results instead:',
     table: {
@@ -96,6 +133,15 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'harm',
+    simple: {
+      title: 'Harm: HP and death',
+      intro: 'HP is how long you can keep fighting.',
+      bullets: [
+        'A long rest restores all your HP.',
+        'At 0 HP you fall and make a death save each turn: d20, 10 or higher succeeds. Three successes: stable. Three failures: dead. Any healing brings you back up.',
+        'Death is real. Coming back is only possible through a quest, ritual or bargain, and always leaves a mark.',
+      ],
+    },
     title: 'Harm: HP, injuries, death',
     intro: 'Harm is tracked three ways: HP for the fight, injuries that last beyond it, and exhaustion for the toll of hardship.',
     bullets: [
@@ -107,6 +153,15 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'exhaustion',
+    simple: {
+      table: undefined,
+      title: 'Rest',
+      intro: 'Resting brings you back to strength.',
+      bullets: [
+        'Short rest (1 hour): spend recovery dice to regain HP.',
+        'Long rest (8 hours, somewhere safe): all HP back.',
+      ],
+    },
     title: 'Exhaustion and rest',
     intro: 'Exhaustion runs from 0 to 6, and each stage adds to the ones before it. It comes from overcasting magic, forced marches, hunger, heat and some rituals.',
     table: {
@@ -127,6 +182,11 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'magic',
+    simple: {
+      title: 'Abilities',
+      intro: 'Each class has its own abilities, listed on your sheet. Use them from the Act tab, and the DM decides what happens.',
+      bullets: undefined,
+    },
     title: 'Magic and Corruption',
     intro: 'Magic runs on Focus. Abilities cost 1–5 Focus, and a long rest restores it all. Short of Focus, you can still cast, but you gain 1 exhaustion for every 2 Focus you are short.',
     bullets: [
@@ -139,6 +199,15 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'combat',
+    simple: {
+      bullets: [
+        'On your turn you get one Move (usually 6 squares; diagonals count as 1), one Action (attack, cast, use an item, help, dodge or anything you describe) and one Minor action (draw a weapon, drink a potion).',
+        'Attack: d20 + attribute + proficiency against the target’s Armour Class (AC). A hit rolls the weapon’s damage.',
+        'A natural 20 doubles the damage dice.',
+        'Surrender, retreat and talking are always options, and enemies use them too.',
+        'On your phone: tap a glowing square to move, tap an enemy ringed in red to attack, then End turn.',
+      ],
+    },
     title: 'Fights',
     intro: 'For big fights the DM switches to tactical mode: a grid on every phone, 1 square = 1.5 m. Everyone rolls initiative (d20 + Phurti) and takes turns in that order.',
     bullets: [
@@ -151,6 +220,12 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'growth',
+    simple: {
+      title: 'Growing and gear',
+      bullets: [
+        'Coins: 10 copper = 1 silver, 10 silver = 1 gold. Prices are in silver.',
+      ],
+    },
     title: 'Growing and carrying',
     intro: 'The DM awards XP for defeating or outwitting enemies, exploring, discoveries, quests and meaningful decisions. A clever non-violent solution earns the same XP as a fight.',
     table: {
@@ -165,6 +240,14 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'agency',
+    simple: {
+      title: 'The table charter',
+      intro: 'Player-vs-player is Off unless the table agrees otherwise. You can be a villain towards the world, but not towards each other’s characters.',
+      bullets: [
+        'Privately, you choose whether your character can be killed or ruined by another player: Yes, Ask me, or No. Only the DM sees your answer.',
+        'The ❚❚ pause button is always there. Anyone can tap it, and nobody sees who did.',
+      ],
+    },
     title: 'Secrets and the table charter',
     intro: 'Any action can be marked secret: only the DM sees it, and only you see the result. Other players may be asked for a roll without being told why.',
     bullets: [
@@ -176,6 +259,14 @@ export const RULES_PAGES: RulesPage[] = [
   },
   {
     key: 'dm',
+    simple: {
+      bullets: [
+        'Players send actions; you decide whether they need a roll and set the DC.',
+        'You can override any number: HP, rolls, status. Every override is written in the log.',
+        'You run the enemies: one click runs an enemy’s turn (it moves and attacks the nearest character).',
+        'Only you see the players’ character secrets, private consent answers and your own notes.',
+      ],
+    },
     title: 'Your job as DM',
     intro: 'The app does the bookkeeping. You make the calls.',
     bullets: [
@@ -189,36 +280,42 @@ export const RULES_PAGES: RulesPage[] = [
   },
 ];
 
+export const RULES_PAGES: RulesPage[] = ALL_RULES_PAGES.map(({ simple, ...page }) => (SIMPLE && simple ? { ...page, ...simple } : page));
+
 export interface TourStep {
   /** Matches a data-tour="…" attribute on the screen. Missing = a centred box. */
   target: string | null;
   title: string;
   text: string;
+  /** Wording for the simple game, where it differs. */
+  simpleText?: string;
 }
 
-export const DM_TOUR: TourStep[] = [
+const pick = (steps: TourStep[]) => steps.map(({ simpleText, ...step }) => (SIMPLE && simpleText ? { ...step, text: simpleText } : step));
+
+export const DM_TOUR: TourStep[] = pick([
   { target: null, title: 'Your console', text: 'A quick tour of each section. You can replay it any time from the Guide button at the top.' },
-  { target: 'header', title: 'Top bar', text: 'The campaign, the in-game date and whether a fight is on. If a player taps pause, a red Resume button appears here.' },
+  { target: 'header', title: 'Top bar', text: 'The campaign, the in-game date and whether a fight is on. If a player taps pause, a red Resume button appears here.', simpleText: "The campaign and whether a fight is on. If a player taps pause, a red Resume button appears here." },
   { target: 'session', title: 'Session', text: 'Open a session to get the QR code and the join code. Click the QR code to show it full screen. Lock joins once everyone is in, add bot players, or kick someone.' },
-  { target: 'party', title: 'Party', text: 'Every character at a glance. Click a card to change HP, Focus, exhaustion, Corruption, XP or silver, add or heal injuries, give items, or reset a PIN. Rests and XP awards are at the bottom.' },
+  { target: 'party', title: 'Party', text: 'Every character at a glance. Click a card to change HP, Focus, exhaustion, Corruption, XP or silver, add or heal injuries, give items, or reset a PIN. Rests and XP awards are at the bottom.', simpleText: "Every character at a glance. Click a card to change HP, XP or silver, give items, or reset a PIN. Rests and XP awards are at the bottom." },
   { target: 'combat', title: 'Combat', text: 'Start a fight, add enemies and roll initiative. Click a token, then a square, to place it. On an enemy’s turn, “Run this enemy’s turn” moves it and attacks. Players act from their phones.' },
-  { target: 'actions', title: 'Action queue', text: 'What players want to do appears here. Ask for a roll (pick the skill, DC, routine or risky), let it just happen, or say it isn’t possible. Purple means secret.' },
-  { target: 'ask', title: 'Ask for a roll', text: 'Ask one, several or all players to roll. The reason is only for you. “Secret” hides the roll from everyone except that player.' },
-  { target: 'rolls', title: 'Recent rolls', text: 'Every result, with the dice. When a risky check lands on “success at a cost” or “failure with a consequence”, pick the cost here.' },
-  { target: 'scene', title: 'Scene', text: 'The title and narration show at the top of every phone. Your private notes stay here. Narrate to the log, to everyone or to one player privately, and move time forward.' },
+  { target: 'actions', title: 'Action queue', text: 'What players want to do appears here. Ask for a roll (pick the skill, DC, routine or risky), let it just happen, or say it isn’t possible. Purple means secret.', simpleText: "What players want to do appears here. Ask for a roll (pick the skill and DC), let it just happen, or say it isn’t possible." },
+  { target: 'ask', title: 'Ask for a roll', text: 'Ask one, several or all players to roll. The reason is only for you. “Secret” hides the roll from everyone except that player.', simpleText: "Ask one, several or all players to roll. The reason is only for you." },
+  { target: 'rolls', title: 'Recent rolls', text: 'Every result, with the dice. When a risky check lands on “success at a cost” or “failure with a consequence”, pick the cost here.', simpleText: "Every result, with the dice." },
+  { target: 'scene', title: 'Scene', text: 'The title and narration show at the top of every phone. Your private notes stay here. Narrate to the log, to everyone or to one player privately, and move time forward.', simpleText: "The title and narration show at the top of every phone. Your private notes stay here. Narrate to the log, to everyone or to one player privately." },
   { target: 'log', title: 'Log', text: 'Everything that happened, in order. The badges show who could see each line.' },
   { target: 'map', title: 'Map', text: 'Click a place to reveal it to the players, or to hide it again. Faded places are still hidden.' },
-  { target: 'story', title: 'Quests and favours', text: 'Add quests and tick them off. Record who owes the party, or one character, a favour.' },
-  { target: 'charter', title: 'Table charter', text: 'Player-vs-player, secret actions, physical dice, lines and veils. Agree it with the table, then confirm it. You can also see each player’s private consent answer here.' },
-];
+  { target: 'story', title: 'Quests and favours', text: 'Add quests and tick them off. Record who owes the party, or one character, a favour.', simpleText: "Add quests and tick them off." },
+  { target: 'charter', title: 'Table charter', text: 'Player-vs-player, secret actions, physical dice, lines and veils. Agree it with the table, then confirm it. You can also see each player’s private consent answer here.', simpleText: "Player-vs-player. Agree it with the table, then confirm it. You can also see each player’s private consent answer here." },
+]);
 
-export const PLAYER_TOUR: TourStep[] = [
+export const PLAYER_TOUR: TourStep[] = pick([
   { target: null, title: 'Your phone', text: 'A quick tour. You can replay it from the ? button at the top.' },
-  { target: 'header', title: 'The scene', text: 'Where you are and the in-game date. The green dot means you are connected. The ❚❚ button pauses the game anonymously.' },
-  { target: 'main', title: 'Your character sheet', text: 'HP, AC, exhaustion, Corruption, attributes and skills. This is the first thing you see.' },
-  { target: 'tab-act', title: 'Act', text: 'Say what you do: tap a standard action or type anything, then send it to the DM. Tick Secret to keep it between you and the DM. In a fight, this is where the grid is.' },
-  { target: 'tab-bag', title: 'Bag', text: 'Your gear and coins. Equip weapons and armour here. Watch your slots: too much and you are Burdened.' },
+  { target: 'header', title: 'The scene', text: 'Where you are and the in-game date. The green dot means you are connected. The ❚❚ button pauses the game anonymously.', simpleText: "Where you are. The green dot means you are connected. The ❚❚ button pauses the game anonymously." },
+  { target: 'main', title: 'Your character sheet', text: 'HP, AC, exhaustion, Corruption, attributes and skills. This is the first thing you see.', simpleText: "HP, AC, attributes and skills. This is the first thing you see." },
+  { target: 'tab-act', title: 'Act', text: 'Say what you do: tap a standard action or type anything, then send it to the DM. Tick Secret to keep it between you and the DM. In a fight, this is where the grid is.', simpleText: "Say what you do: type it, or tap one of your abilities, then send it to the DM. In a fight, this is where the grid is." },
+  { target: 'tab-bag', title: 'Bag', text: 'Your gear and coins. Equip weapons and armour here. Watch your slots: too much and you are Burdened.', simpleText: "Your gear and coins. Equip weapons and armour here." },
   { target: 'tab-map', title: 'Map', text: 'Places the party has discovered. The DM reveals more as you explore.' },
-  { target: 'tab-journal', title: 'Journal', text: 'The story so far, quests, favours you are owed, your notes (personal, party or secret) and the table charter.' },
+  { target: 'tab-journal', title: 'Journal', text: 'The story so far, quests, favours you are owed, your notes (personal, party or secret) and the table charter.', simpleText: "The story so far, quests, your notes (personal, party or secret) and the table charter." },
   { target: null, title: 'Rolling', text: 'When the DM asks for a roll, a box pops up. Tap “Roll the d20”, and everyone sees the result appear.' },
-];
+]);

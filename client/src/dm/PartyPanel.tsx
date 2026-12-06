@@ -1,7 +1,7 @@
 // Party: every character sheet at a glance, with DM overrides (GDD Decision 07).
 
 import { useState } from 'react';
-import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, ITEMS, ITEM_KEYS, SKILLS } from '@ur/shared/content';
+import { ANCESTRIES, ATTRIBUTE_KEYS, ATTRIBUTES, CLASSES, EXTRAS, ITEMS, ITEM_KEYS, SKILLS } from '@ur/shared/content';
 import { attributeModifier, deriveSheet, levelForXp } from '@ur/shared/rules';
 import type { CharacterSheet, DmView } from '@ur/shared/types';
 import { Bar, Button, Panel, Pips, Stepper, signed } from '../ui/kit.tsx';
@@ -40,16 +40,18 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
           <Bar value={c.hp} max={d.hpMaxNow} />
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-parchment-dim">
-          {c.focusMax > 0 && (
+          {EXTRAS.focus && c.focusMax > 0 && (
             <span>
               Focus {c.focus}/{c.focusMax}
             </span>
           )}
-          <span className="flex items-center gap-1">
-            Exh <Pips value={c.exhaustion} max={6} label="Exhaustion" />
-          </span>
-          {c.corruption > 0 && <span className="text-vermilion-text">Corruption {c.corruption}</span>}
-          {c.injuries.length > 0 && <span className="text-gold">{c.injuries.length} injur{c.injuries.length > 1 ? 'ies' : 'y'}</span>}
+          {EXTRAS.exhaustion && (
+            <span className="flex items-center gap-1">
+              Exh <Pips value={c.exhaustion} max={6} label="Exhaustion" />
+            </span>
+          )}
+          {EXTRAS.corruption && c.corruption > 0 && <span className="text-vermilion-text">Corruption {c.corruption}</span>}
+          {EXTRAS.injuries && c.injuries.length > 0 && <span className="text-gold">{c.injuries.length} injur{c.injuries.length > 1 ? 'ies' : 'y'}</span>}
           {c.status !== 'active' && <span className="font-semibold text-vermilion-text uppercase">{c.status}</span>}
           {d.burdened && <span className="text-vermilion-text">Burdened</span>}
         </div>
@@ -60,16 +62,24 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
           <div className="grid grid-cols-[5.5rem_1fr] items-center gap-x-2 gap-y-1.5">
             <span className="label">HP</span>
             <Stepper label="HP" onStep={(n) => adjust(c.id, 'hp', n)} />
-            {c.focusMax > 0 && (
+            {EXTRAS.focus && c.focusMax > 0 && (
               <>
                 <span className="label">Focus</span>
                 <Stepper label="Focus" onStep={(n) => adjust(c.id, 'focus', n)} />
               </>
             )}
-            <span className="label">Exhaustion</span>
-            <Stepper label="Exhaustion" onStep={(n) => adjust(c.id, 'exhaustion', n)} />
-            <span className="label">Corruption</span>
-            <Stepper label="Corruption" onStep={(n) => adjust(c.id, 'corruption', n)} />
+            {EXTRAS.exhaustion && (
+              <>
+                <span className="label">Exhaustion</span>
+                <Stepper label="Exhaustion" onStep={(n) => adjust(c.id, 'exhaustion', n)} />
+              </>
+            )}
+            {EXTRAS.corruption && (
+              <>
+                <span className="label">Corruption</span>
+                <Stepper label="Corruption" onStep={(n) => adjust(c.id, 'corruption', n)} />
+              </>
+            )}
             <span className="label">XP {c.xp}</span>
             <Stepper label="XP" onStep={(n) => adjust(c.id, 'xp', n * 50)} />
             <span className="label">Level {c.level}</span>
@@ -87,6 +97,7 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
             </Button>
           )}
 
+          {EXTRAS.injuries && (
           <div>
             <p className="label mb-1">Injuries</p>
             <ul className="mb-1 flex flex-col gap-1">
@@ -120,6 +131,7 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
               </Button>
             </div>
           </div>
+          )}
 
           <div>
             <p className="label mb-1">Give item</p>
@@ -151,7 +163,7 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
               {ATTRIBUTE_KEYS.map((k) => `${ATTRIBUTES[k].name} ${c.attributes[k]} (${signed(attributeModifier(c.attributes[k]))})`).join(' · ')}
             </p>
             <p className="mt-1 text-xs text-parchment-dim">Skills: {c.skills.map((s) => SKILLS[s]?.name).join(', ')}</p>
-            {Object.entries(c.practiceMarks).some(([, m]) => m > 0) && (
+            {EXTRAS.practice && Object.entries(c.practiceMarks).some(([, m]) => m > 0) && (
               <p className="mt-1 text-xs text-parchment-dim">
                 Practice: {Object.entries(c.practiceMarks).filter(([, m]) => m > 0).map(([k, m]) => `${SKILLS[k]?.name} ${m}`).join(', ')}
               </p>
@@ -187,7 +199,7 @@ function CharacterCard({ c }: { c: CharacterSheet }) {
               className="py-1 text-xs"
               aria-label="Status override"
             >
-              {['active', 'dying', 'stable', 'dead', 'consumed'].map((s) => (
+              {['active', 'dying', 'stable', 'dead', ...(EXTRAS.corruption ? ['consumed'] : [])].map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>

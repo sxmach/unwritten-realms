@@ -9,6 +9,7 @@ import {
   ATTRIBUTES,
   CLASS_KEYS,
   CLASSES,
+  EXTRAS,
   ITEMS,
   ORIGIN_KEYS,
   ORIGINS,
@@ -157,8 +158,12 @@ export function CreateCharacter({ view, onCancel, onCreated }: { view: PlayerVie
             return (
               <Choice key={k} selected={origin === k} onClick={() => setOrigin(k)} title={o.name} sub={`+2 ${ATTRIBUTES[o.plus2].name}, +1 ${ATTRIBUTES[o.plus1].name}`}>
                 Skills: {o.skills.map((s) => SKILLS[s]?.name).join(', ')} · Item: {ITEMS[o.itemId]?.name}
-                <br />
-                Contact: {o.contact}
+                {EXTRAS.favours && (
+                  <>
+                    <br />
+                    Contact: {o.contact}
+                  </>
+                )}
               </Choice>
             );
           })}
@@ -311,7 +316,7 @@ export function CreateCharacter({ view, onCancel, onCreated }: { view: PlayerVie
           <div className="rule my-4" />
           <p className="text-sm">
             HP {hpMax(cls.hitDie, final.dum, 1)}
-            {cls.focusAttribute && <> · Focus {focusMax(1, final[cls.focusAttribute])}</>}
+            {EXTRAS.focus && cls.focusAttribute && <> · Focus {focusMax(1, final[cls.focusAttribute])}</>}
           </p>
         </Panel>
       )}

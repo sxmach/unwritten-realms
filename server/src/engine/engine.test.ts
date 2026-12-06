@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { useAllExtras } from './testkit.ts';
 import { Game } from './game.ts';
 import { makeGame } from './testkit.ts';
 import { CommandError } from './tx.ts';
+
+// These tests cover the full game, so every optional extra is switched on here.
+// The simple game (extras off, the current default) is tested in simple.test.ts.
+useAllExtras();
 
 describe('event log and rebuilding (Step 3)', () => {
   it('rebuilds exactly the same state from the database after a restart', () => {

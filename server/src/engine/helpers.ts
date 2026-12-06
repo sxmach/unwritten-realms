@@ -2,7 +2,7 @@
 // Corruption, building a character. All changes go through the transaction.
 
 import { createHash, randomInt } from 'node:crypto';
-import { ANCESTRIES, ATTRIBUTE_KEYS, CLASSES, ITEMS, ORIGINS, STARTING_COINS } from '@ur/shared/content';
+import { ANCESTRIES, ATTRIBUTE_KEYS, CLASSES, EXTRAS, ITEMS, ORIGINS, STARTING_COINS } from '@ur/shared/content';
 import {
   clampCorruption,
   clampExhaustion,
@@ -70,7 +70,7 @@ export function damageCharacter(tx: Tx, c: Character, amount: number, source: st
 export function healCharacter(tx: Tx, c: Character, amount: number) {
   if (amount <= 0 || c.status === 'dead' || c.status === 'consumed') return;
   const base = ['characters', c.id];
-  tx.set([...base, 'hp'], Math.min(effectiveHpMax(c.hpMax, c.exhaustion), c.hp + amount));
+  tx.set([...base, 'hp'], Math.min(effectiveHpMax(c.hpMax, EXTRAS.exhaustion ? c.exhaustion : 0), c.hp + amount));
   if (c.status === 'dying' || c.status === 'stable') {
     tx.set([...base, 'status'], 'active');
     tx.set([...base, 'deathSaves'], { successes: 0, failures: 0 });
@@ -79,12 +79,14 @@ export function healCharacter(tx: Tx, c: Character, amount: number) {
 }
 
 export function addInjury(tx: Tx, c: Character, severity: 'minor' | 'serious' | 'permanent', text: string) {
+  if (!EXTRAS.injuries) return; // simple game: no lasting injuries
   tx.push(['characters', c.id, 'injuries'], { id: tx.id('inj'), severity, text });
   tx.log(`${c.name} suffers a ${severity} injury: ${text}.`, ownerOnly(c));
 }
 
 /** Change exhaustion; stage 6 means collapse and dying (GDD). */
 export function changeExhaustion(tx: Tx, c: Character, delta: number) {
+  if (!EXTRAS.exhaustion) return; // simple game: no exhaustion
   const next = clampExhaustion(c.exhaustion + delta);
   if (next === c.exhaustion) return;
   tx.set(['characters', c.id, 'exhaustion'], next);
@@ -102,6 +104,7 @@ export function changeExhaustion(tx: Tx, c: Character, delta: number) {
 
 /** Change Corruption: Marks at 3/6/9, Consumed at 10 (GDD Decision 34, Confirmed). */
 export function changeCorruption(tx: Tx, c: Character, delta: number) {
+  if (!EXTRAS.corruption) return; // simple game: no Corruption
   const before = c.corruption;
   const next = clampCorruption(before + delta);
   if (next === before) return;

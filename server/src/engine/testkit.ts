@@ -1,6 +1,8 @@
 // Helpers for engine tests: a game in a throwaway in-memory database, with
 // dice that roll the numbers a test asks for.
 
+import { afterAll, beforeAll } from 'vitest';
+import { EXTRAS, type ExtraKey } from '@ur/shared/content';
 import type { CommandInput, CommandName } from '@ur/shared/types';
 import { openStore } from '../db.ts';
 import { scriptedDice, type Dice } from './dice.ts';
@@ -31,4 +33,15 @@ export function makeGame(rolls: number[] = [10]) {
   };
 
   return { store, game, dm, as, join, setRolls, scripted: scriptedDice };
+}
+
+/** Switch every optional extra on for the tests in this file, and back afterwards. */
+export function useAllExtras() {
+  const saved = { ...EXTRAS };
+  beforeAll(() => {
+    for (const k of Object.keys(EXTRAS) as ExtraKey[]) EXTRAS[k] = true;
+  });
+  afterAll(() => {
+    Object.assign(EXTRAS, saved);
+  });
 }
